@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Login Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes riverFlow {
+            0% { transform: translateX(0) translateY(0); }
+            100% { transform: translateX(-50%) translateY(5%); }
+        }
+
+        @keyframes dropletFall {
+            0% { transform: translateY(-100vh) scaleY(1); opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(100vh) scaleY(1.5); opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .river-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 200px;
+            background: linear-gradient(transparent, rgba(78, 205, 255, 0.3), rgba(78, 205, 255, 0.5));
+            animation: riverFlow 20s linear infinite;
+        }
+
+        .river-wave:nth-child(2) {
+            opacity: 0.5;
+            animation-duration: 25s;
+            animation-delay: -5s;
+        }
+
+        .river-wave:nth-child(3) {
+            opacity: 0.3;
+            animation-duration: 30s;
+            animation-delay: -10s;
+        }
+
+        .droplet {
+            position: absolute;
+            top: -20px;
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(transparent, rgba(255, 255, 255, 0.8));
+            border-radius: 50%;
+            animation: dropletFall linear infinite;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 48px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 400px;
+            max-width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-card h1 {
+            margin: 0 0 8px 0;
+            text-align: center;
+            font-size: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-card .subtitle {
+            margin: 0 0 32px 0;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 8px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .signup-text {
+            margin-top: 24px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .signup-text a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup-text a:hover {
+            text-decoration: underline;
+        }
+
+        .character {
+            position: absolute;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
+            z-index: 5;
+        }
+
+        .character-1 {
+            top: 15%;
+            left: 15%;
+            animation-delay: 0s;
+        }
+
+        .character-2 {
+            top: 20%;
+            right: 12%;
+            animation-delay: 1s;
+        }
+
+        .character-3 {
+            bottom: 15%;
+            left: 10%;
+            animation-delay: 0.5s;
+        }
+
+        @media (max-width: 768px) {
+            .character {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- River waves -->
+        <div class="river-wave"></div>
+        <div class="river-wave"></div>
+        <div class="river-wave"></div>
+
+        <!-- Water droplets will be added by JavaScript -->
+        <div id="droplets-container"></div>
+
+        <!-- Character 1 - Pink Cat -->
+        <svg class="character character-1" id="character1" width="120" height="120" viewBox="0 0 120 120">
+            <!-- Head -->
+            <ellipse cx="60" cy="70" rx="35" ry="32" fill="#ff6b9d" />
+            
+            <!-- Ears -->
+            <path d="M 35 55 Q 25 35 35 45 Z" fill="#ff6b9d" />
+            <path d="M 85 55 Q 95 35 85 45 Z" fill="#ff6b9d" />
+            <ellipse cx="33" cy="47" rx="6" ry="8" fill="#ffb3d1" />
+            <ellipse cx="87" cy="47" rx="6" ry="8" fill="#ffb3d1" />
+            
+            <!-- Face details -->
+            <ellipse cx="48" cy="68" rx="6" ry="8" fill="white" />
+            <ellipse cx="72" cy="68" rx="6" ry="8" fill="white" />
+            
+            <!-- Eyes group -->
+            <g class="eyes">
+                <circle class="eye-left" cx="48" cy="68" r="3" fill="#2c3e50" />
+                <circle class="eye-right" cx="72" cy="68" r="3" fill="#2c3e50" />
+            </g>
+            
+            <!-- Closed eyes (hidden by default) -->
+            <g class="closed-eyes" style="display: none;">
+                <path d="M 42 68 Q 48 70 54 68" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+                <path d="M 66 68 Q 72 70 78 68" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+            </g>
+            
+            <!-- Nose and mouth -->
+            <circle cx="60" cy="78" r="3" fill="#ff4081" />
+            <path d="M 60 78 Q 54 85 48 83" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M 60 78 Q 66 85 72 83" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+            
+            <!-- Whiskers -->
+            <line x1="30" y1="75" x2="10" y2="73" stroke="#2c3e50" stroke-width="1.5" />
+            <line x1="30" y1="80" x2="10" y2="82" stroke="#2c3e50" stroke-width="1.5" />
+            <line x1="90" y1="75" x2="110" y2="73" stroke="#2c3e50" stroke-width="1.5" />
+            <line x1="90" y1="80" x2="110" y2="82" stroke="#2c3e50" stroke-width="1.5" />
+        </svg>
+
+        <!-- Character 2 - Blue Bear -->
+        <svg class="character character-2" id="character2" width="130" height="130" viewBox="0 0 130 130">
+            <!-- Head -->
+            <circle cx="65" cy="70" r="35" fill="#6dd5ed" />
+            
+            <!-- Ears -->
+            <circle cx="40" cy="45" r="15" fill="#6dd5ed" />
+            <circle cx="90" cy="45" r="15" fill="#6dd5ed" />
+            <circle cx="40" cy="45" r="9" fill="#b3e5f7" />
+            <circle cx="90" cy="45" r="9" fill="#b3e5f7" />
+            
+            <!-- Face details -->
+            <ellipse cx="52" cy="68" rx="8" ry="10" fill="white" />
+            <ellipse cx="78" cy="68" rx="8" ry="10" fill="white" />
+            
+            <!-- Eyes group -->
+            <g class="eyes">
+                <circle class="eye-left" cx="52" cy="68" r="4" fill="#2c3e50" />
+                <circle class="eye-right" cx="78" cy="68" r="4" fill="#2c3e50" />
+            </g>
+            
+            <!-- Closed eyes -->
+            <g class="closed-eyes" style="display: none;">
+                <path d="M 44 68 Q 52 71 60 68" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                <path d="M 70 68 Q 78 71 86 68" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            </g>
+            
+            <!-- Snout -->
+            <ellipse cx="65" cy="85" rx="12" ry="10" fill="#b3e5f7" />
+            <ellipse cx="65" cy="83" rx="6" ry="5" fill="#2c3e50" />
+            <line x1="65" y1="83" x2="65" y2="90" stroke="#2c3e50" stroke-width="2" />
+            <path d="M 65 90 Q 58 95 52 93" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M 65 90 Q 72 95 78 93" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+        </svg>
+
+        <!-- Character 3 - Yellow Bunny -->
+        <svg class="character character-3" id="character3" width="110" height="140" viewBox="0 0 110 140">
+            <!-- Ears -->
+            <ellipse cx="35" cy="30" rx="10" ry="35" fill="#ffd93d" />
+            <ellipse cx="75" cy="30" rx="10" ry="35" fill="#ffd93d" />
+            <ellipse cx="35" cy="30" rx="6" ry="28" fill="#ffe693" />
+            <ellipse cx="75" cy="30" rx="6" ry="28" fill="#ffe693" />
+            
+            <!-- Head -->
+            <circle cx="55" cy="75" r="32" fill="#ffd93d" />
+            
+            <!-- Face details -->
+            <ellipse cx="44" cy="73" rx="7" ry="9" fill="white" />
+            <ellipse cx="66" cy="73" rx="7" ry="9" fill="white" />
+            
+            <!-- Eyes group -->
+            <g class="eyes">
+                <circle class="eye-left" cx="44" cy="73" r="3.5" fill="#2c3e50" />
+                <circle class="eye-right" cx="66" cy="73" r="3.5" fill="#2c3e50" />
+            </g>
+            
+            <!-- Closed eyes -->
+            <g class="closed-eyes" style="display: none;">
+                <path d="M 37 73 Q 44 76 51 73" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+                <path d="M 59 73 Q 66 76 73 73" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+            </g>
+            
+            <!-- Cheeks -->
+            <circle cx="33" cy="82" r="6" fill="#ffb3ba" opacity="0.6" />
+            <circle cx="77" cy="82" r="6" fill="#ffb3ba" opacity="0.6" />
+            
+            <!-- Nose -->
+            <ellipse cx="55" cy="85" rx="4" ry="3" fill="#ffb3d1" />
+            
+            <!-- Mouth -->
+            <path d="M 55 85 L 55 92" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" />
+            <path d="M 55 92 Q 48 97 42 95" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M 55 92 Q 62 97 68 95" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" />
+            
+            <!-- Teeth -->
+            <rect x="51" y="88" width="4" height="6" fill="white" rx="1" />
+            <rect x="55" y="88" width="4" height="6" fill="white" rx="1" />
+        </svg>
+
+        <!-- Login Form -->
+        <div class="login-card">
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Login to your account</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username or Email</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        class="input-field" 
+                        placeholder="Enter your username or email" 
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        class="input-field" 
+                        placeholder="Enter your password" 
+                        required
+                    />
+                </div>
+
+                <button type="submit" class="submit-btn">Sign In</button>
+            </form>
+
+            <p class="signup-text">
+                Don't have an account? <a href="register.html">Sign up</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Generate water droplets
+        const dropletsContainer = document.getElementById('droplets-container');
+        for (let i = 0; i < 50; i++) {
+            const droplet = document.createElement('div');
+            droplet.className = 'droplet';
+            droplet.style.left = Math.random() * 100 + '%';
+            droplet.style.animationDelay = Math.random() * 5 + 's';
+            droplet.style.animationDuration = (2 + Math.random() * 3) + 's';
+            dropletsContainer.appendChild(droplet);
+        }
+
+        // Get all characters and their eye elements
+        const characters = [
+            {
+                element: document.getElementById('character1'),
+                leftEye: document.querySelector('#character1 .eye-left'),
+                rightEye: document.querySelector('#character1 .eye-right'),
+                eyes: document.querySelector('#character1 .eyes'),
+                closedEyes: document.querySelector('#character1 .closed-eyes'),
+                leftEyeOriginal: { cx: 48, cy: 68 },
+                rightEyeOriginal: { cx: 72, cy: 68 }
+            },
+            {
+                element: document.getElementById('character2'),
+                leftEye: document.querySelector('#character2 .eye-left'),
+                rightEye: document.querySelector('#character2 .eye-right'),
+                eyes: document.querySelector('#character2 .eyes'),
+                closedEyes: document.querySelector('#character2 .closed-eyes'),
+                leftEyeOriginal: { cx: 52, cy: 68 },
+                rightEyeOriginal: { cx: 78, cy: 68 }
+            },
+            {
+                element: document.getElementById('character3'),
+                leftEye: document.querySelector('#character3 .eye-left'),
+                rightEye: document.querySelector('#character3 .eye-right'),
+                eyes: document.querySelector('#character3 .eyes'),
+                closedEyes: document.querySelector('#character3 .closed-eyes'),
+                leftEyeOriginal: { cx: 44, cy: 73 },
+                rightEyeOriginal: { cx: 66, cy: 73 }
+            }
+        ];
+
+        // Track mouse position
+        let mouseX = 0;
+        let mouseY = 0;
+        let isPasswordFocused = false;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            updateEyes();
+        });
+
+        // Password field focus events
+        const passwordField = document.getElementById('password');
+        passwordField.addEventListener('focus', () => {
+            isPasswordFocused = true;
+            closeAllEyes();
+        });
+
+        passwordField.addEventListener('blur', () => {
+            isPasswordFocused = false;
+            openAllEyes();
+        });
+
+        // Function to calculate eye position
+        function calculateEyePosition(character, originalX, originalY) {
+            if (isPasswordFocused) return { x: originalX, y: originalY };
+
+            const rect = character.element.getBoundingClientRect();
+            const characterCenterX = rect.left + rect.width / 2;
+            const characterCenterY = rect.top + rect.height / 2;
+
+            const deltaX = mouseX - characterCenterX;
+            const deltaY = mouseY - characterCenterY;
+            const angle = Math.atan2(deltaY, deltaX);
+            const distance = Math.min(3, Math.sqrt(deltaX * deltaX + deltaY * deltaY) / 100);
+
+            return {
+                x: originalX + Math.cos(angle) * distance,
+                y: originalY + Math.sin(angle) * distance
+            };
+        }
+
+        // Update all eyes based on mouse position
+        function updateEyes() {
+            if (isPasswordFocused) return;
+
+            characters.forEach(character => {
+                const leftPos = calculateEyePosition(
+                    character, 
+                    character.leftEyeOriginal.cx, 
+                    character.leftEyeOriginal.cy
+                );
+                const rightPos = calculateEyePosition(
+                    character, 
+                    character.rightEyeOriginal.cx, 
+                    character.rightEyeOriginal.cy
+                );
+
+                character.leftEye.setAttribute('cx', leftPos.x);
+                character.leftEye.setAttribute('cy', leftPos.y);
+                character.rightEye.setAttribute('cx', rightPos.x);
+                character.rightEye.setAttribute('cy', rightPos.y);
+            });
+        }
+
+        // Close all character eyes
+        function closeAllEyes() {
+            characters.forEach(character => {
+                character.eyes.style.display = 'none';
+                character.closedEyes.style.display = 'block';
+            });
+        }
+
+        // Open all character eyes
+        function openAllEyes() {
+            characters.forEach(character => {
+                character.eyes.style.display = 'block';
+                character.closedEyes.style.display = 'none';
+            });
+            updateEyes();
+        }
+
+        // Form submission will be handled by Firebase module below
+
+        // Initialize eye positions
+        updateEyes();
+    </script>
+
+    <!-- Firebase JS SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, query, where, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Firebase Configuration - Replace with your actual Firebase project credentials
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Form submission handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const usernameOrEmail = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            // Show loading state
+            const submitBtn = document.querySelector('.submit-btn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Signing in...';
+            submitBtn.disabled = true;
+
+            try {
+                let email = usernameOrEmail;
+                
+                // Check if input is username or email
+                if (!usernameOrEmail.includes('@')) {
+                    // It's a username, find the email from database
+                    const usernameQuery = query(collection(db, 'users'), where('username', '==', usernameOrEmail));
+                    const usernameSnapshot = await getDocs(usernameQuery);
+                    
+                    if (usernameSnapshot.empty) {
+                        showMessage('Invalid username or password.', 'error');
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
+                        return;
+                    }
+                    
+                    // Get the email from the first matching user
+                    const userDoc = usernameSnapshot.docs[0];
+                    email = userDoc.data().email;
+                }
+
+                // Sign in with email and password
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // Update last login time in database
+                try {
+                    const userDocRef = doc(db, 'users', user.uid);
+                    await updateDoc(userDocRef, {
+                        lastLogin: new Date().toISOString()
+                    });
+                } catch (updateError) {
+                    console.log('Could not update last login:', updateError);
+                    // Non-critical error, continue with login
+                }
+
+                // Store user data in sessionStorage
+                const usernameQuery = query(collection(db, 'users'), where('uid', '==', user.uid));
+                const userSnapshot = await getDocs(usernameQuery);
+                if (!userSnapshot.empty) {
+                    const userData = userSnapshot.docs[0].data();
+                    sessionStorage.setItem('currentUser', JSON.stringify({
+                        uid: user.uid,
+                        username: userData.username,
+                        fullName: userData.fullName,
+                        email: userData.email
+                    }));
+                }
+
+                // Success message
+                showMessage('Login successful! 🎉 Redirecting...', 'success');
+                
+                // Redirect to home page after 1 second
+                setTimeout(() => {
+                    window.location.href = 'index.html'; // Change to your home page
+                }, 1000);
+
+            } catch (error) {
+                console.error('Login error:', error);
+                
+                // Handle specific Firebase errors
+                let errorMessage = 'Login failed. Please check your credentials and try again.';
+                
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = 'No account found with this username/email.';
+                } else if (error.code === 'auth/wrong-password') {
+                    errorMessage = 'Incorrect password. Please try again.';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'Invalid email address.';
+                } else if (error.code === 'auth/user-disabled') {
+                    errorMessage = 'This account has been disabled.';
+                } else if (error.code === 'auth/too-many-requests') {
+                    errorMessage = 'Too many failed login attempts. Please try again later.';
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+                
+                showMessage(errorMessage, 'error');
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Function to show messages
+        function showMessage(message, type) {
+            // Remove existing message if any
+            const existingMessage = document.querySelector('.message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+
+            // Create message element
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${type}`;
+            messageEl.textContent = message;
+            messageEl.style.cssText = `
+                padding: 12px 20px;
+                margin-bottom: 20px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 500;
+                text-align: center;
+                animation: slideDown 0.3s ease-out;
+                ${type === 'success' 
+                    ? 'background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb;' 
+                    : 'background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;'
+                }
+            `;
+
+            // Insert message at the top of the form
+            const form = document.getElementById('loginForm');
+            form.insertBefore(messageEl, form.firstChild);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                messageEl.style.animation = 'slideUp 0.3s ease-out';
+                setTimeout(() => messageEl.remove(), 300);
+            }, 5000);
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            @keyframes slideUp {
+                from {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

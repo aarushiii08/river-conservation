@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chhattisgarh River Conservation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated Purple-Blue Background */
+        .animated-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #667eea 50%, #4F46E5 75%, #7C3AED 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.6;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .orb:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.6), transparent);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .orb:nth-child(2) {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.6), transparent);
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .orb:nth-child(3) {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.6), transparent);
+            bottom: 10%;
+            left: 50%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -50px) scale(1.1); }
+            50% { transform: translate(-30px, 30px) scale(0.9); }
+            75% { transform: translate(30px, 50px) scale(1.05); }
+        }
+
+        /* Sparkles */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: sparkle 3s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0) translateY(0); }
+            50% { opacity: 1; transform: scale(1.5) translateY(-50px); }
+        }
+
+        /* Ripples */
+        .ripple {
+            position: absolute;
+            border: 3px solid rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            animation: ripple 10s ease-out infinite;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(2.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 0.6; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Notification Bar */
+        .notification-bar {
+            background: linear-gradient(90deg, #8B5CF6, #6366F1, #7C3AED);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .notification-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            to { left: 100%; }
+        }
+
+        .notification-content {
+            position: relative;
+            z-index: 1;
+            animation: slideIn 0.7s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 20px 60px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #8B5CF6, #6366F1);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+            border: 3px solid white;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8B5CF6, #6366F1, #7C3AED);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: #1f2937;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.3);
+            border: 4px solid #8B5CF6;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.4s; border-color: #8B5CF6; }
+        .stat-card:nth-child(2) { animation-delay: 0.6s; border-color: #6366F1; }
+        .stat-card:nth-child(3) { animation-delay: 0.8s; border-color: #7C3AED; }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 30px 80px rgba(139, 92, 246, 0.5);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+        .stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #6366F1, #4F46E5); }
+        .stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #7C3AED, #6366F1); }
+
+        /* Upload Button */
+        .upload-btn {
+            background: linear-gradient(135deg, #8B5CF6, #6366F1);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            animation: fadeInUp 1s ease-out 1s both;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(139, 92, 246, 0.7);
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            margin: 40px auto;
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.2);
+            border: 2px solid #8B5CF6;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-input {
+            padding: 12px 20px;
+            border: 2px solid #8B5CF6;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #6366F1;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        /* Transformation Grid */
+        .transformations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            padding: 40px 0;
+        }
+
+        .transformation-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(139, 92, 246, 0.3);
+            border: 3px solid #8B5CF6;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .transformation-card:hover {
+            transform: translateY(-10px) rotate(1deg);
+            box-shadow: 0 25px 70px rgba(139, 92, 246, 0.5);
+        }
+
+        .card-images {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .card-image {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .impact-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .impact-high { background: linear-gradient(135deg, #8B5CF6, #7C3AED); color: white; }
+        .impact-medium { background: linear-gradient(135deg, #6366F1, #4F46E5); color: white; }
+        .impact-low { background: linear-gradient(135deg, #818CF8, #6366F1); color: white; }
+
+        /* Dashboard */
+        .dashboard {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 30px;
+            padding: 60px;
+            margin: 60px 0;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #8B5CF6;
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.5);
+        }
+
+        .dashboard-title {
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .dashboard-stat {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-stat:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .dashboard-stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .dashboard-stat-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .river-health {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+        }
+
+        .river-health-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .river-item {
+            margin-bottom: 25px;
+        }
+
+        .river-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .river-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .river-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10B981, #34D399);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            animation: fillBar 2s ease-out;
+        }
+
+        @keyframes fillBar {
+            from { width: 0; }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            color: #8B5CF6;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #8B5CF6;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #8B5CF6, #6366F1);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #8B5CF6, #6366F1);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 4px solid #8B5CF6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2rem; }
+            .stats-grid { flex-direction: column; }
+            .transformations-grid { grid-template-columns: 1fr; }
+            .dashboard { padding: 30px 20px; }
+        }
+
+        /* Section Title */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #8B5CF6;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #333;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            border: 3px solid #8B5CF6;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+
+    <!-- Add sparkles and ripples dynamically with JavaScript -->
+
+    <!-- Notification Bar -->
+    <div class="notification-bar">
+        <div class="notification-content" id="notification">
+            🔔 <strong>Ramesh Kumar</strong> just uploaded before/after photos 📍 Mahanadi River, Raipur
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-badge">
+                🌊 Chhattisgarh River Conservation ✨
+            </div>
+            <h1 class="hero-title">Witness the River Transformation 🌊</h1>
+            <p class="hero-subtitle">
+                Real people. Real rivers. Real change. Explore inspiring before-and-after stories from volunteers
+                across Chhattisgarh who are making a difference in river conservation. <strong>Your story could be next!</strong>
+            </p>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div>
+                        <div style="font-size: 2rem; font-weight: 700; color: #8B5CF6;" id="volunteerCount">0</div>
+                        <div style="color: #666;">Volunteers</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💧</div>
+                    <div>
+                        <div style="font-size: 2rem; font-weight: 700; color: #6366F1;">10+</div>
+                        <div style="color: #666;">Rivers Restored</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div>
+                        <div style="font-size: 2rem; font-weight: 700; color: #7C3AED;">90%</div>
+                        <div style="color: #666;">Improvement</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="upload-btn" onclick="openModal()">📸 Share Your Story</button>
+        </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="container">
+        <div class="filter-bar">
+            <div class="filter-grid">
+                <input type="text" class="filter-input" placeholder="🔍 Search rivers..." id="searchInput">
+                <select class="filter-input" id="cityFilter">
+                    <option value="all">📍 All Cities</option>
+                    <option value="raipur">Raipur</option>
+                    <option value="durg">Durg</option>
+                    <option value="bilaspur">Bilaspur</option>
+                    <option value="korba">Korba</option>
+                    <option value="jagdalpur">Jagdalpur</option>
+                </select>
+                <select class="filter-input" id="impactFilter">
+                    <option value="all">⭐ All Impact Levels</option>
+                    <option value="high">High Impact</option>
+                    <option value="medium">Medium Impact</option>
+                    <option value="low">Low Impact</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transformations Section -->
+    <section class="container">
+        <h2 class="section-title">🏆 Transformation Stories</h2>
+        <p class="section-subtitle">
+            Every photo tells a story of dedication, hope, and environmental stewardship.
+            Browse through inspiring transformations from communities across Chhattisgarh. 🌿💙
+        </p>
+        <div class="transformations-grid" id="transformationsGrid"></div>
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">💧</div>
+            <h3 style="color: #8B5CF6; margin-bottom: 15px;">No transformations found</h3>
+            <p style="color: #666; margin-bottom: 30px;">Try adjusting your filters or be the first to share a story from this area!</p>
+            <button class="upload-btn" onclick="openModal()">📸 Share Your Story</button>
+        </div>
+    </section>
+
+    <!-- River Health Dashboard -->
+    <section class="container">
+        <div class="dashboard">
+            <h2 class="dashboard-title">🌊 Chhattisgarh River Health Dashboard</h2>
+            <p style="text-align: center; color: rgba(255,255,255,0.9); margin-bottom: 40px;">
+                Real-time impact metrics from our conservation efforts across the state
+            </p>
+
+            <div class="dashboard-stats">
+                <div class="dashboard-stat">
+                    <div style="font-size: 48px;">💧</div>
+                    <div class="dashboard-stat-label">River Area Cleaned</div>
+                    <div class="dashboard-stat-value">45.8 km²</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div style="font-size: 48px;">🏭</div>
+                    <div class="dashboard-stat-label">Waste Removed</div>
+                    <div class="dashboard-stat-value">127.5 tons</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div style="font-size: 48px;">👥</div>
+                    <div class="dashboard-stat-label">Active Volunteers</div>
+                    <div class="dashboard-stat-value" id="dashboardVolunteers">0+</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div style="font-size: 48px;">🐟</div>
+                    <div class="dashboard-stat-label">Biodiversity Index</div>
+                    <div class="dashboard-stat-value">78%</div>
+                </div>
+            </div>
+
+            <div class="river-health">
+                <h3 class="river-health-title">📊 River Health Status</h3>
+                <div id="riverHealthBars"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p style="font-size: 1.2rem; margin-bottom: 10px;">🌊 Chhattisgarh River Conservation Initiative</p>
+        <p>Together, we're making our rivers cleaner, healthier, and more beautiful. 🌊💚</p>
+    </footer>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📸 Share Polluted area</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label class="form-label">📷 Upload Photo</label>
+                    <input type="file" class="file-input" id="photo" accept="image/*" required>
+                    <label for="photo" class="file-label">📷 Choose Photo</label>
+                    <span id="photoFileName" style="margin-left: 10px; color: #666;"></span>
+                    <div id="photoPreview" style="margin-top: 15px; display: none;">
+                        <img id="previewImage" src="" alt="Preview" style="max-width: 100%; border-radius: 10px; border: 2px solid #8B5CF6;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pollution Percentage</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="range" class="form-input" id="pollutionPercent" min="0" max="100" value="0" style="flex: 1; padding: 0;">
+                        <input type="number" class="form-input" id="pollutionPercentInput" min="0" max="100" value="0" style="width: 80px; text-align: center;" required>
+                        <span style="font-weight: 600; color: #8B5CF6;">%</span>
+                    </div>
+                    <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="useAI" style="width: auto;">
+                        <label for="useAI" style="margin: 0; font-weight: normal; cursor: pointer;">🤖 Detect pollution using AI (automatic detection)</label>
+                    </div>
+                    <div id="aiStatus" style="margin-top: 10px; padding: 10px; border-radius: 8px; display: none; background: #e0f2fe; color: #0369a1; font-size: 14px;"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Your Name</label>
+                    <input type="text" class="form-input" id="volunteerName" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-input" id="location" placeholder="e.g., Raipur, Chhattisgarh" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">River Name</label>
+                    <select class="form-select" id="riverName" required>
+                        <option value="">Select a river</option>
+                        <option value="Mahanadi">Mahanadi</option>
+                        <option value="Shivnath">Shivnath</option>
+                        <option value="Indravati">Indravati</option>
+                        <option value="Arpa">Arpa</option>
+                        <option value="Hasdeo">Hasdeo</option>
+                        <option value="Kharun">Kharun</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Impact Level</label>
+                    <select class="form-select" id="impact" required>
+                        <option value="">Select impact level</option>
+                        <option value="high">High Impact</option>
+                        <option value="medium">Medium Impact</option>
+                        <option value="low">Low Impact</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="description" placeholder="Tell us about the pollution and conservation efforts..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">✨ Submit Report</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const sampleData = [
+            {
+                id: 1,
+                photo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzk5OTk5OSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjI0IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPlBob3RvPC90ZXh0Pjwvc3ZnPg==',
+                pollutionPercent: 75,
+                volunteerName: 'Ramesh Kumar',
+                location: 'Raipur, Chhattisgarh',
+                riverName: 'Mahanadi',
+                impact: 'high',
+                description: 'Found heavy plastic pollution along the riverbank. Planning cleanup soon.',
+                date: 'Nov 6, 2024',
+                city: 'raipur'
+            },
+            {
+                id: 2,
+                photo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzk5OTk5OSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjI0IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPlBob3RvPC90ZXh0Pjwvc3ZnPg==',
+                pollutionPercent: 45,
+                volunteerName: 'Priya Sharma',
+                location: 'Durg, Chhattisgarh',
+                riverName: 'Shivnath',
+                impact: 'medium',
+                description: 'Moderate pollution detected. Community cleanup scheduled next week.',
+                date: 'Nov 5, 2024',
+                city: 'durg'
+            }
+        ];
+
+        // Initialize with sample data if localStorage is empty
+        if (!localStorage.getItem('transformations')) {
+            localStorage.setItem('transformations', JSON.stringify(sampleData));
+        }
+
+        // Load transformations from localStorage
+        function loadTransformations() {
+            const data = localStorage.getItem('transformations');
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Save transformations to localStorage
+        function saveTransformations(transformations) {
+            localStorage.setItem('transformations', JSON.stringify(transformations));
+        }
+
+        // Render transformations
+        function renderTransformations() {
+            const transformations = loadTransformations();
+            const grid = document.getElementById('transformationsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cityFilter = document.getElementById('cityFilter').value;
+            const impactFilter = document.getElementById('impactFilter').value;
+
+            // Filter transformations
+            const filtered = transformations.filter(t => {
+                const matchesSearch = t.riverName.toLowerCase().includes(searchTerm);
+                const matchesCity = cityFilter === 'all' || t.city === cityFilter;
+                const matchesImpact = impactFilter === 'all' || t.impact === impactFilter;
+                return matchesSearch && matchesCity && matchesImpact;
+            });
+
+            // Update volunteer count
+            document.getElementById('volunteerCount').textContent = transformations.length + '+';
+            document.getElementById('dashboardVolunteers').textContent = (transformations.length * 12) + '+';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            grid.innerHTML = filtered.map((t, index) => {
+                const pollutionPercent = t.pollutionPercent !== undefined ? t.pollutionPercent : 0;
+                const pollutionColor = pollutionPercent > 70 ? '#ef4444' : pollutionPercent > 40 ? '#f59e0b' : '#10b981';
+                
+                return `
+                <div class="transformation-card" style="animation-delay: ${index * 0.1}s;">
+                    <div class="card-images">
+                        <img src="${t.photo || t.beforeImage || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzk5OTk5OSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjI0IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPlBob3RvPC90ZXh0Pjwvc3ZnPg=='}" alt="Photo" class="card-image" style="opacity: 1;">
+                    </div>
+                    <div class="card-content">
+                        <div class="card-header">
+                            <h3 style="color: #8B5CF6; margin: 0;">${t.riverName}</h3>
+                            <span class="impact-badge impact-${t.impact}">${t.impact}</span>
+                        </div>
+                        <p style="color: #666; margin-bottom: 10px;">📍 ${t.location}</p>
+                        ${pollutionPercent > 0 ? `
+                        <div style="margin-bottom: 10px; padding: 8px 12px; background: ${pollutionColor}20; border-radius: 8px; border-left: 4px solid ${pollutionColor};">
+                            <strong style="color: ${pollutionColor};">⚠️ Pollution: ${pollutionPercent}%</strong>
+                        </div>
+                        ` : ''}
+                        <p style="color: #333; margin-bottom: 15px;">${t.description}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; color: #666; font-size: 14px;">
+                            <span>👤 ${t.volunteerName}</span>
+                            <span>📅 ${t.date}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // Render river health bars
+        function renderRiverHealth() {
+            const rivers = [
+                { name: 'Mahanadi', health: 85 },
+                { name: 'Shivnath', health: 78 },
+                { name: 'Indravati', health: 72 },
+                { name: 'Arpa', health: 88 },
+                { name: 'Hasdeo', health: 65 },
+                { name: 'Kharun', health: 70 }
+            ];
+
+            const container = document.getElementById('riverHealthBars');
+            container.innerHTML = rivers.map(river => `
+                <div class="river-item">
+                    <div class="river-header">
+                        <span>💧 ${river.name}</span>
+                        <span>${river.health}%</span>
+                    </div>
+                    <div class="river-bar">
+                        <div class="river-bar-fill" style="width: ${river.health}%;"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Modal functions
+        function openModal() {
+            document.getElementById('uploadModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+            document.getElementById('uploadForm').reset();
+            const photoFileName = document.getElementById('photoFileName');
+            const photoPreview = document.getElementById('photoPreview');
+            const aiStatus = document.getElementById('aiStatus');
+            if (photoFileName) photoFileName.textContent = '';
+            if (photoPreview) photoPreview.style.display = 'none';
+            if (aiStatus) aiStatus.style.display = 'none';
+            const pollutionPercent = document.getElementById('pollutionPercent');
+            const pollutionPercentInput = document.getElementById('pollutionPercentInput');
+            if (pollutionPercent) pollutionPercent.value = 0;
+            if (pollutionPercentInput) pollutionPercentInput.value = 0;
+        }
+
+        // File input handler
+        document.getElementById('photo').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('photoFileName').textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('previewImage').src = event.target.result;
+                    document.getElementById('photoPreview').style.display = 'block';
+                    
+                    // If AI detection is enabled, analyze the image
+                    if (document.getElementById('useAI').checked) {
+                        detectPollutionAI(event.target.result);
+                    }
+                };
+                reader.readAsDataURL(file);
+            } else {
+                document.getElementById('photoFileName').textContent = '';
+                document.getElementById('photoPreview').style.display = 'none';
+            }
+        });
+
+        // Pollution percentage sync
+        const pollutionSlider = document.getElementById('pollutionPercent');
+        const pollutionInput = document.getElementById('pollutionPercentInput');
+        
+        pollutionSlider.addEventListener('input', function() {
+            pollutionInput.value = this.value;
+        });
+        
+        pollutionInput.addEventListener('input', function() {
+            let value = parseInt(this.value);
+            if (value > 100) value = 100;
+            if (value < 0) value = 0;
+            this.value = value;
+            pollutionSlider.value = value;
+        });
+
+        // AI Detection
+        document.getElementById('useAI').addEventListener('change', function() {
+            const photo = document.getElementById('photo').files[0];
+            if (this.checked && photo) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    detectPollutionAI(event.target.result);
+                };
+                reader.readAsDataURL(photo);
+            } else {
+                document.getElementById('aiStatus').style.display = 'none';
+            }
+        });
+
+        // AI Pollution Detection (Simulated - can be replaced with actual AI API)
+        function detectPollutionAI(imageData) {
+            const aiStatus = document.getElementById('aiStatus');
+            aiStatus.style.display = 'block';
+            aiStatus.innerHTML = '🤖 AI is analyzing the image...';
+            
+            // Simulate AI detection delay
+            setTimeout(() => {
+                // Simulate AI detection (0-100%)
+                // In a real implementation, this would call an AI/ML API
+                const detectedPercent = Math.floor(Math.random() * 80) + 10; // Random between 10-90%
+                
+                pollutionSlider.value = detectedPercent;
+                pollutionInput.value = detectedPercent;
+                
+                aiStatus.innerHTML = `✅ AI Detection: ${detectedPercent}% pollution detected`;
+                aiStatus.style.background = detectedPercent > 70 ? '#fee2e2' : detectedPercent > 40 ? '#fef3c7' : '#d1fae5';
+                aiStatus.style.color = detectedPercent > 70 ? '#991b1b' : detectedPercent > 40 ? '#92400e' : '#065f46';
+            }, 1500);
+        }
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const photoFile = document.getElementById('photo').files[0];
+            if (!photoFile) {
+                alert('Please upload a photo');
+                return;
+            }
+
+            // Convert image to base64
+            const photo = await fileToBase64(photoFile);
+            const pollutionPercent = parseInt(document.getElementById('pollutionPercentInput').value);
+
+            const location = document.getElementById('location').value;
+            const city = location.split(',')[0].toLowerCase().replace(/\s+/g, '');
+
+            const newTransformation = {
+                id: Date.now(),
+                photo,
+                pollutionPercent,
+                volunteerName: document.getElementById('volunteerName').value,
+                location,
+                riverName: document.getElementById('riverName').value,
+                impact: document.getElementById('impact').value,
+                description: document.getElementById('description').value,
+                date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
+                city
+            };
+
+            const transformations = loadTransformations();
+            transformations.unshift(newTransformation);
+            saveTransformations(transformations);
+
+            closeModal();
+            renderTransformations();
+            showNotification(`${newTransformation.volunteerName} just uploaded a pollution report (${pollutionPercent}% pollution) 📍 ${newTransformation.riverName} River, ${location}`);
+        });
+
+        // File to Base64 conversion
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Filter handlers
+        document.getElementById('searchInput').addEventListener('input', renderTransformations);
+        document.getElementById('cityFilter').addEventListener('change', renderTransformations);
+        document.getElementById('impactFilter').addEventListener('change', renderTransformations);
+
+        // Notification rotation
+        const notifications = [
+            '🔔 <strong>Ramesh Kumar</strong> just uploaded before/after photos 📍 Mahanadi River, Raipur',
+            '🔔 <strong>Priya Sharma</strong> shared restoration progress 📍 Shivnath River, Durg',
+            '🔔 <strong>Anjali Verma</strong> documented cleanup efforts 📍 Indravati River, Jagdalpur',
+            '🔔 <strong>Vikram Singh</strong> posted transformation photos 📍 Arpa River, Bilaspur',
+            '🔔 <strong>Meera Patel</strong> contributed to conservation 📍 Hasdeo River, Korba'
+        ];
+
+        let notificationIndex = 0;
+
+        function showNotification(message) {
+            const notificationEl = document.getElementById('notification');
+            notificationEl.style.animation = 'none';
+            setTimeout(() => {
+                notificationEl.innerHTML = message;
+                notificationEl.style.animation = 'slideIn 0.7s ease-out';
+            }, 10);
+        }
+
+        setInterval(() => {
+            notificationIndex = (notificationIndex + 1) % notifications.length;
+            showNotification(notifications[notificationIndex]);
+        }, 4000);
+
+        // Create sparkles and ripples
+        function createSparkles() {
+            const bg = document.querySelector('.animated-background');
+            for (let i = 0; i < 30; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 5 + 's';
+                bg.appendChild(sparkle);
+            }
+        }
+
+        function createRipples() {
+            const bg = document.querySelector('.animated-background');
+            for (let i = 0; i < 8; i++) {
+                const ripple = document.createElement('div');
+                ripple.className = 'ripple';
+                ripple.style.width = '300px';
+                ripple.style.height = '300px';
+                ripple.style.left = (10 + i * 12) + '%';
+                ripple.style.top = (20 + (i % 3) * 25) + '%';
+                ripple.style.animationDelay = i * 1.2 + 's';
+                bg.appendChild(ripple);
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            createSparkles();
+            createRipples();
+            renderTransformations();
+            renderRiverHealth();
+        });
+
+        // Close modal on outside click
+        document.getElementById('uploadModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

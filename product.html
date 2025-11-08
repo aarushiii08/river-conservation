@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Products - Nature's Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #e3f2fd 0%, #bbdefb 50%, #90caf9 100%);
+            min-height: 100vh;
+        }
+
+        /* Animated River Background */
+        .river-scene {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .river {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40%;
+            background: linear-gradient(180deg, 
+                rgba(126, 87, 194, 0.3) 0%,
+                rgba(103, 58, 183, 0.5) 50%,
+                rgba(81, 45, 168, 0.7) 100%);
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                rgba(255, 255, 255, 0.1) 40px,
+                transparent 80px
+            );
+            animation: flow 20s linear infinite;
+        }
+
+        .wave:nth-child(2) {
+            animation: flow 15s linear infinite reverse;
+            opacity: 0.5;
+        }
+
+        @keyframes flow {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .droplet {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* Cartoon Characters */
+        .character {
+            position: fixed;
+            z-index: 1;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .character-1 { top: 20%; left: 5%; }
+        .character-2 { top: 60%; right: 5%; }
+        .character-3 { bottom: 15%; left: 10%; }
+
+        /* Main Content */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #1b5e20;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.7);
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            color: #2e7d32;
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #1b5e20;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-description {
+            color: #616161;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .price-section {
+            margin-bottom: 1rem;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #9e9e9e;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+        }
+
+        .discounted-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .points-badge {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border: 2px solid #ff9800;
+            border-radius: 8px;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #e65100;
+            font-weight: 600;
+        }
+
+        .buy-button {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .buy-button:hover {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transform: scale(1.05);
+        }
+
+        .redeem-button {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+
+        .redeem-button:hover {
+            background: linear-gradient(135deg, #f57c00, #e65100);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .character {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Modal for purchase confirmation */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            color: #2e7d32;
+            margin-bottom: 1rem;
+        }
+
+        .modal-content p {
+            color: #616161;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-button {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-button:hover {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+        }
+    </style>
+</head>
+<body>
+    <!-- River Scene Background -->
+    <div class="river-scene">
+        <div class="river">
+            <div class="wave"></div>
+            <div class="wave"></div>
+        </div>
+    </div>
+
+    <!-- Cartoon Characters -->
+    <div class="character character-1">
+        <svg width="80" height="80" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="35" fill="#81c784"/>
+            <circle cx="40" cy="45" r="5" fill="#1b5e20"/>
+            <circle cx="60" cy="45" r="5" fill="#1b5e20"/>
+            <path d="M 35 60 Q 50 70 65 60" stroke="#1b5e20" stroke-width="3" fill="none"/>
+            <circle cx="30" cy="35" r="8" fill="#66bb6a"/>
+            <circle cx="70" cy="35" r="8" fill="#66bb6a"/>
+        </svg>
+    </div>
+    <div class="character character-2">
+        <svg width="80" height="80" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="35" fill="#64b5f6"/>
+            <circle cx="40" cy="45" r="5" fill="#0d47a1"/>
+            <circle cx="60" cy="45" r="5" fill="#0d47a1"/>
+            <path d="M 40 60 Q 50 65 60 60" stroke="#0d47a1" stroke-width="3" fill="none"/>
+            <ellipse cx="50" cy="25" rx="15" ry="8" fill="#42a5f5"/>
+        </svg>
+    </div>
+    <div class="character character-3">
+        <svg width="80" height="80" viewBox="0 0 100 100">
+            <ellipse cx="50" cy="60" rx="30" ry="35" fill="#ffb74d"/>
+            <circle cx="40" cy="50" r="5" fill="#e65100"/>
+            <circle cx="60" cy="50" r="5" fill="#e65100"/>
+            <path d="M 35 65 Q 50 75 65 65" stroke="#e65100" stroke-width="3" fill="none"/>
+            <polygon points="50,20 40,40 60,40" fill="#ff9800"/>
+        </svg>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-header">
+            <h1>🌍 Eco-Friendly Products</h1>
+            <p>Shop sustainable products and redeem with your earned points!</p>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Products will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <!-- Purchase Confirmation Modal -->
+    <div id="purchaseModal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 Purchase Successful!</h2>
+            <p id="modalMessage">Thank you for your eco-friendly purchase!</p>
+            <p id="pointsUpdate"></p>
+            <button class="modal-button" onclick="closeModal()">Continue Shopping</button>
+        </div>
+    </div>
+
+    <script>
+        // User points (in a real app, this would come from a backend)
+        let userPoints = 850;
+
+        // Product data
+        const products = [
+            {
+                name: "Bamboo Toothbrush Set",
+                description: "Eco-friendly bamboo toothbrushes. Set of 4 with biodegradable packaging.",
+                originalPrice: 2099,
+                discountedPrice: 1599,
+                pointsDiscount: 200,
+                emoji: "🪥",
+                additionalDiscount: 10
+            },
+            {
+                name: "Reusable Water Bottle",
+                description: "Stainless steel insulated bottle. Keeps drinks cold for 24hrs, hot for 12hrs.",
+                originalPrice: 3299,
+                discountedPrice: 2499,
+                pointsDiscount: 300,
+                emoji: "💧",
+                additionalDiscount: 15
+            },
+            {
+                name: "Organic Cotton Tote Bag",
+                description: "Durable, washable tote made from 100% organic cotton. Perfect for groceries!",
+                originalPrice: 1649,
+                discountedPrice: 1249,
+                pointsDiscount: 150,
+                emoji: "👜",
+                additionalDiscount: 10
+            },
+            {
+                name: "Solar Phone Charger",
+                description: "Portable solar-powered charger. Perfect for outdoor adventures and emergencies.",
+                originalPrice: 4149,
+                discountedPrice: 3299,
+                pointsDiscount: 400,
+                emoji: "☀️",
+                additionalDiscount: 20
+            },
+            {
+                name: "Beeswax Food Wraps",
+                description: "Reusable alternative to plastic wrap. Set of 5 assorted sizes.",
+                originalPrice: 1899,
+                discountedPrice: 1399,
+                pointsDiscount: 180,
+                emoji: "🐝",
+                additionalDiscount: 12
+            },
+            {
+                name: "Recycled Paper Notebook",
+                description: "Beautiful hardcover notebook made from 100% recycled paper. 200 pages.",
+                originalPrice: 1329,
+                discountedPrice: 999,
+                pointsDiscount: 120,
+                emoji: "📓",
+                additionalDiscount: 8
+            },
+            {
+                name: "Compostable Phone Case",
+                description: "Plant-based, fully compostable phone case. Fits most models.",
+                originalPrice: 2499,
+                discountedPrice: 2099,
+                pointsDiscount: 250,
+                emoji: "📱",
+                additionalDiscount: 15
+            },
+            {
+                name: "Stainless Steel Straws",
+                description: "Reusable metal straws with cleaning brush. Set of 6 in carrying pouch.",
+                originalPrice: 1399,
+                discountedPrice: 1099,
+                pointsDiscount: 130,
+                emoji: "🥤",
+                additionalDiscount: 10
+            },
+            {
+                name: "LED Energy-Saving Bulbs",
+                description: "Smart LED bulbs that use 80% less energy. Pack of 4. WiFi enabled.",
+                originalPrice: 3749,
+                discountedPrice: 2899,
+                pointsDiscount: 350,
+                emoji: "💡",
+                additionalDiscount: 18
+            },
+            {
+                name: "Natural Soap Bar Set",
+                description: "Handmade organic soap bars. Set of 6 with lavender, mint, and citrus.",
+                originalPrice: 2329,
+                discountedPrice: 1649,
+                pointsDiscount: 200,
+                emoji: "🧼",
+                additionalDiscount: 12
+            },
+            {
+                name: "Bamboo Cutlery Set",
+                description: "Travel-friendly bamboo utensils in a cotton pouch. Includes fork, spoon, knife.",
+                originalPrice: 1579,
+                discountedPrice: 1149,
+                pointsDiscount: 140,
+                emoji: "🍴",
+                additionalDiscount: 10
+            },
+            {
+                name: "Recycled Yoga Mat",
+                description: "Non-slip yoga mat made from recycled materials. Eco-friendly and durable.",
+                originalPrice: 4549,
+                discountedPrice: 3549,
+                pointsDiscount: 450,
+                emoji: "🧘",
+                additionalDiscount: 20
+            }
+        ];
+
+        // Create droplets
+        function createDroplets() {
+            const riverScene = document.querySelector('.river-scene');
+            for (let i = 0; i < 30; i++) {
+                const droplet = document.createElement('div');
+                droplet.className = 'droplet';
+                droplet.style.left = Math.random() * 100 + '%';
+                droplet.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                droplet.style.animationDelay = Math.random() * 5 + 's';
+                riverScene.appendChild(droplet);
+            }
+        }
+
+        // Render products
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            products.forEach((product, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                const canRedeem = userPoints >= product.pointsDiscount;
+                const finalPrice = canRedeem ? 
+                    Math.round(product.discountedPrice * (100 - product.additionalDiscount) / 100) : 
+                    product.discountedPrice;
+                
+                card.innerHTML = `
+                    <div class="product-image">${product.emoji}</div>
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-description">${product.description}</div>
+                        <div class="price-section">
+                            <span class="original-price">₹${product.originalPrice}</span>
+                            <span class="discounted-price">₹${finalPrice}</span>
+                        </div>
+                        <div class="points-badge">
+                            💚 Redeem with ${product.pointsDiscount} Points for ${product.additionalDiscount}% off
+                        </div>
+                        <button class="buy-button ${canRedeem ? 'redeem-button' : ''}" 
+                                onclick="purchaseProduct(${index}, ${canRedeem})">
+                            ${canRedeem ? '✨ Redeem & Buy' : '🛒 Buy Now'}
+                        </button>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Purchase product
+        function purchaseProduct(index, usePoints) {
+            const product = products[index];
+            const modal = document.getElementById('purchaseModal');
+            const modalMessage = document.getElementById('modalMessage');
+            const pointsUpdate = document.getElementById('pointsUpdate');
+            
+            if (usePoints) {
+                userPoints -= product.pointsDiscount;
+                
+                const finalPrice = Math.round(product.discountedPrice * (100 - product.additionalDiscount) / 100);
+                
+                modalMessage.textContent = `You successfully purchased ${product.name} for ₹${finalPrice}!`;
+                pointsUpdate.textContent = `${product.pointsDiscount} points redeemed. You have ${userPoints} points remaining.`;
+                pointsUpdate.style.color = '#ff9800';
+                pointsUpdate.style.fontWeight = 'bold';
+            } else {
+                modalMessage.textContent = `You successfully purchased ${product.name} for ₹${product.discountedPrice}!`;
+                pointsUpdate.textContent = `You earned 50 points for this eco-friendly purchase! Total: ${userPoints + 50} points.`;
+                pointsUpdate.style.color = '#2e7d32';
+                pointsUpdate.style.fontWeight = 'bold';
+                userPoints += 50;
+            }
+            
+            modal.style.display = 'block';
+            
+            // Re-render products to update point availability
+            setTimeout(() => {
+                document.getElementById('productGrid').innerHTML = '';
+                renderProducts();
+            }, 300);
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('purchaseModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('purchaseModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Initialize
+        createDroplets();
+        renderProducts();
+    </script>
+</body>
+</html>

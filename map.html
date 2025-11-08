@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chhattisgarh River Conservation</title>
+    <link rel="stylesheet" href="map.css">
+</head>
+<body>
+    <!-- Background Effects -->
+    <div id="background-effects"></div>
+    
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2C12 2 5 5 5 11c0 3.5 2.5 6.5 6 7.5v3.5h2v-3.5c3.5-1 6-4 6-7.5 0-6-7-9-7-9z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="header-info">
+                    <h1>Chhattisgarh River Conservation</h1>
+                    <p>Interactive pollution monitoring • 15 locations • Mahanadi • Indravati • Shivnath</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Info Banner -->
+        <div class="info-banner">
+            <div class="info-icon">ℹ️</div>
+            <div class="info-content">
+                <strong>Interactive Experience:</strong>
+                <p>Click on any glowing marker to explore pollution data. 
+                <span class="green-text">Green</span> = clean waters • 
+                <span class="orange-text">Orange</span> = moderate • 
+                <span class="red-text">Red</span> = critical</p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div id="stats-container" class="stats-grid"></div>
+
+        <!-- Filters -->
+        <div class="filter-section">
+            <div class="filter-header">
+                <span>Filter by pollution status:</span>
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">✨ All Locations</button>
+                <button class="filter-btn filter-clean" data-filter="clean">💧 Clean</button>
+                <button class="filter-btn filter-moderate" data-filter="moderate">⚡ Moderate</button>
+                <button class="filter-btn filter-polluted" data-filter="polluted">🚨 Polluted</button>
+            </div>
+            <div class="location-counter">
+                <span id="location-count">15 locations</span>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="map-grid">
+            <div class="map-container-wrapper">
+                <h2>🗺️ Chhattisgarh River Pollution Map</h2>
+                <div id="map-container" class="map-svg-container"></div>
+            </div>
+
+            <div class="sidebar">
+                <!-- Legend -->
+                <div class="legend-card">
+                    <h3>Pollution Levels</h3>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="legend-marker green-marker"></div>
+                            <div>
+                                <div class="legend-label">Clean / Well Maintained</div>
+                                <div class="legend-desc">Active conservation</div>
+                            </div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-marker orange-marker"></div>
+                            <div>
+                                <div class="legend-label">Moderate Pollution</div>
+                                <div class="legend-desc">Requires attention</div>
+                            </div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-marker red-marker"></div>
+                            <div>
+                                <div class="legend-label">Highly Polluted</div>
+                                <div class="legend-desc">Urgent action needed</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Panel -->
+                <div id="info-panel" class="info-panel">
+                    <div class="placeholder-content">
+                        <div class="placeholder-icon">🌊</div>
+                        <p>Click on any marker on the map to view detailed information</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conservation Info -->
+        <div class="conservation-card">
+            <div class="conservation-content">
+                <h2>💧 Why Chhattisgarh Rivers Matter</h2>
+                <p>Chhattisgarh is blessed with rich river systems including Mahanadi, Indravati, and Shivnath. These rivers support millions while facing pollution from mining, industry, and urbanization.</p>
+                
+                <h3>⚡ Key Challenges:</h3>
+                <ul>
+                    <li>⚫ Coal mining runoff and ash discharge</li>
+                    <li>🏭 Steel industry waste in Bhilai region</li>
+                    <li>🏙️ Urban sewage in Raipur and other cities</li>
+                    <li>🌾 Agricultural pesticides and fertilizers</li>
+                    <li>🌲 Deforestation affecting watershed</li>
+                </ul>
+                
+                <div class="conservation-note">
+                    💚 State government initiatives and NGOs are working to restore river health through community participation.
+                </div>
+            </div>
+            <div class="conservation-image">
+                <img src="https://images.unsplash.com/photo-1568122585430-ed379accaecb?w=800" alt="River">
+            </div>
+        </div>
+
+        <!-- All Locations -->
+        <div class="locations-section">
+            <h2>📍 All Monitored Locations</h2>
+            <div id="locations-grid" class="locations-grid"></div>
+        </div>
+    </main>
+
+    <script src="map.js"></script>
+</body>
+</html>
+

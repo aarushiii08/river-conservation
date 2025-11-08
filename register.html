@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Create Account</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Animated Background */
+        .animated-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Water Droplets */
+        .droplet {
+            position: absolute;
+            top: -20px;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+
+        /* Characters */
+        .character {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+
+        .character-face {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 4px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .character-face.cat {
+            border-radius: 45% 45% 50% 50%;
+        }
+
+        /* Bunny ears */
+        .bunny-ear {
+            position: absolute;
+            width: 20px;
+            height: 40px;
+            border-radius: 50% 50% 20% 20%;
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            top: -35px;
+        }
+
+        .bunny-ear.left {
+            left: 15px;
+        }
+
+        .bunny-ear.right {
+            right: 15px;
+        }
+
+        .bunny-ear-inner {
+            position: absolute;
+            left: 50%;
+            top: 8px;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Bear ears */
+        .bear-ear {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            top: -8px;
+        }
+
+        .bear-ear.left {
+            left: 8px;
+        }
+
+        .bear-ear.right {
+            right: 8px;
+        }
+
+        .bear-ear-inner {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Cat ears */
+        .cat-ears {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cat-ear {
+            position: absolute;
+            top: -18px;
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
+        }
+
+        .cat-ear.left {
+            left: 12px;
+        }
+
+        .cat-ear.right {
+            right: 12px;
+        }
+
+        /* Eyes */
+        .eye {
+            position: absolute;
+            top: 35px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            transition: opacity 0.3s ease;
+        }
+
+        .eye.left {
+            left: 24px;
+        }
+
+        .eye.right {
+            right: 24px;
+        }
+
+        .pupil {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2c3e50;
+            position: absolute;
+            transition: all 0.1s ease;
+        }
+
+        .eye-shine {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        /* Closed eyes */
+        .closed-eye {
+            position: absolute;
+            top: 44px;
+            width: 20px;
+            height: 10px;
+            border-radius: 0 0 10px 10px;
+            border: 3px solid #2c3e50;
+            border-top: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .closed-eye.left {
+            left: 24px;
+        }
+
+        .closed-eye.right {
+            right: 24px;
+        }
+
+        .eyes-closed .eye {
+            opacity: 0;
+        }
+
+        .eyes-closed .closed-eye {
+            opacity: 1;
+        }
+
+        /* Rosy cheeks */
+        .cheek {
+            position: absolute;
+            top: 58px;
+            width: 18px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255, 150, 180, 0.4);
+            filter: blur(2px);
+        }
+
+        .cheek.left {
+            left: 8px;
+        }
+
+        .cheek.right {
+            right: 8px;
+        }
+
+        /* Nose */
+        .nose {
+            position: absolute;
+            left: 50%;
+            top: 60px;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .nose.bunny {
+            width: 10px;
+            height: 8px;
+            border-radius: 50% 50% 45% 45%;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Smile */
+        .smile {
+            position: absolute;
+            left: 50%;
+            top: 68px;
+            width: 36px;
+            height: 18px;
+            border-radius: 0 0 18px 18px;
+            border: 3px solid rgba(0, 0, 0, 0.7);
+            border-top: none;
+            transform: translateX(-50%);
+        }
+
+        /* Cat whiskers */
+        .whisker {
+            position: absolute;
+            top: 58px;
+            width: 15px;
+            height: 2px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 2px;
+        }
+
+        .whisker.left-top {
+            left: -5px;
+        }
+
+        .whisker.left-bottom {
+            left: -5px;
+            top: 65px;
+        }
+
+        .whisker.right-top {
+            right: -5px;
+        }
+
+        .whisker.right-bottom {
+            right: -5px;
+            top: 65px;
+        }
+
+        /* Form Container */
+        .form-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            margin: 0 0 8px 0;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            margin: 0 0 32px 0;
+            text-align: center;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            margin-bottom: 20px;
+            margin-top: 8px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .login-link {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Animated Background -->
+        <div class="animated-background"></div>
+
+        <!-- Water Droplets Container -->
+        <div id="droplets"></div>
+
+        <!-- Cute Characters -->
+        <!-- Bunny (Pink) -->
+        <div class="character" id="bunny" style="left: 150px; top: 200px;">
+            <div class="character-face" style="background: linear-gradient(135deg, #ffa6c9, #ff6b9d);">
+                <!-- Ears -->
+                <div class="bunny-ear left" style="background: linear-gradient(135deg, #ffa6c9, #ff6b9d);">
+                    <div class="bunny-ear-inner"></div>
+                </div>
+                <div class="bunny-ear right" style="background: linear-gradient(135deg, #ffa6c9, #ff6b9d);">
+                    <div class="bunny-ear-inner"></div>
+                </div>
+                
+                <!-- Eyes -->
+                <div class="eye left">
+                    <div class="pupil">
+                        <div class="eye-shine"></div>
+                    </div>
+                </div>
+                <div class="eye right">
+                    <div class="pupil">
+                        <div class="eye-shine"></div>
+                    </div>
+                </div>
+                
+                <!-- Closed eyes -->
+                <div class="closed-eye left"></div>
+                <div class="closed-eye right"></div>
+                
+                <!-- Cheeks -->
+                <div class="cheek left"></div>
+                <div class="cheek right"></div>
+                
+                <!-- Nose -->
+                <div class="nose bunny"></div>
+                
+                <!-- Smile -->
+                <div class="smile"></div>
+            </div>
+        </div>
+
+        <!-- Cat (Aqua) -->
+        <div class="character" id="cat">
+            <div class="character-face cat" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">
+                <!-- Ears -->
+                <div class="cat-ear left" style="border-bottom: 35px solid #a8edea;"></div>
+                <div class="cat-ear right" style="border-bottom: 35px solid #a8edea;"></div>
+                
+                <!-- Eyes -->
+                <div class="eye left">
+                    <div class="pupil">
+                        <div class="eye-shine"></div>
+                    </div>
+                </div>
+                <div class="eye right">
+                    <div class="pupil">
+                        <div class="eye-shine"></div>
+                    </div>
+                </div>
+                
+                <!-- Closed eyes -->
+                <div class="closed-eye left"></div>
+                <div class="closed-eye right"></div>
+                
+                <!-- Cheeks -->
+                <div class="cheek left"></div>
+                <div class="cheek right"></div>
+                
+                <!-- Nose -->
+                <div class="nose"></div>
+                
+                <!-- Smile -->
+                <div class="smile"></div>
+                
+                <!-- Whiskers -->
+                <div class="whisker left-top"></div>
+                <div class="whisker left-bottom"></div>
+                <div class="whisker right-top"></div>
+                <div class="whisker right-bottom"></div>
+            </div>
+        </div>
+
+        <!-- Bear (Yellow) -->
+        <div class="character" id="bear">
+            <div class="character-face" style="background: linear-gradient(135deg, #ffeaa7, #fdcb6e);">
+                <!-- Ears -->
+                <div class="bear-ear left" style="background: linear-gradient(135deg, #ffeaa7, #fdcb6e);">
+                    <div class="bear-ear-inner"></div>
+                </div>
+                <div class="bear-ear right" style="background: linear-gradient(135deg, #ffeaa7, #fdcb6e);">
+                    <div class="bear-ear-inner"></div>
+                </div>
+                
+                <!-- Eyes -->
+                <div class="eye left">
+                    <div class="pupil">
+                        <div class="eye-shine"></div>
+                    </div>
+                </div>
+                <div class="eye right">
+                    <div class="pupil">
+                        <div class="eye-shine"></div>
+                    </div>
+                </div>
+                
+                <!-- Closed eyes -->
+                <div class="closed-eye left"></div>
+                <div class="closed-eye right"></div>
+                
+                <!-- Cheeks -->
+                <div class="cheek left"></div>
+                <div class="cheek right"></div>
+                
+                <!-- Nose -->
+                <div class="nose"></div>
+                
+                <!-- Smile -->
+                <div class="smile"></div>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="form-container">
+            <div class="form-card">
+                <h1>Create Account</h1>
+                <p class="subtitle">Join us and start your journey!</p>
+
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" class="password-field" placeholder="Create a strong password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" class="password-field" placeholder="Re-enter your password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Select your gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob" name="dob" required>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Register</button>
+
+                    <div class="login-link">
+                        Already have an account? <a href="#" id="loginLink">Login here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate water droplets
+        const dropletsContainer = document.getElementById('droplets');
+        for (let i = 0; i < 30; i++) {
+            const droplet = document.createElement('div');
+            droplet.className = 'droplet';
+            droplet.style.left = Math.random() * 100 + '%';
+            droplet.style.animationDuration = (3 + Math.random() * 2) + 's';
+            droplet.style.animationDelay = Math.random() * 5 + 's';
+            dropletsContainer.appendChild(droplet);
+        }
+
+        // Position characters based on window size
+        function positionCharacters() {
+            const cat = document.getElementById('cat');
+            const bear = document.getElementById('bear');
+            
+            cat.style.left = (window.innerWidth - 150) + 'px';
+            cat.style.top = '250px';
+            
+            bear.style.left = (window.innerWidth / 2) + 'px';
+            bear.style.top = '120px';
+        }
+        
+        positionCharacters();
+        window.addEventListener('resize', positionCharacters);
+
+        // Track mouse position for eye movement
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            updateEyes();
+        });
+
+        function updateEyes() {
+            const characters = document.querySelectorAll('.character');
+            
+            characters.forEach(character => {
+                const rect = character.getBoundingClientRect();
+                const characterX = rect.left + rect.width / 2;
+                const characterY = rect.top + rect.height / 2;
+                
+                const dx = mouseX - characterX;
+                const dy = mouseY - characterY;
+                const angle = Math.atan2(dy, dx);
+                const distance = Math.min(Math.sqrt(dx * dx + dy * dy) / 100, 6);
+                
+                const eyeX = Math.cos(angle) * distance;
+                const eyeY = Math.sin(angle) * distance;
+                
+                const pupils = character.querySelectorAll('.pupil');
+                pupils.forEach(pupil => {
+                    pupil.style.left = (5 + eyeX) + 'px';
+                    pupil.style.top = (5 + eyeY) + 'px';
+                });
+            });
+        }
+
+        // Handle password field focus - close eyes
+        const passwordFields = document.querySelectorAll('.password-field');
+        const characterFaces = document.querySelectorAll('.character-face');
+
+        passwordFields.forEach(field => {
+            field.addEventListener('focus', () => {
+                characterFaces.forEach(face => {
+                    face.classList.add('eyes-closed');
+                });
+            });
+
+            field.addEventListener('blur', () => {
+                characterFaces.forEach(face => {
+                    face.classList.remove('eyes-closed');
+                });
+            });
+        });
+
+        // Login link
+        document.getElementById('loginLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = 'login.html';
+        });
+    </script>
+
+    <!-- Firebase JS SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, setDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Firebase Configuration - Replace with your actual Firebase project credentials
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Form submission handler
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const fullName = document.getElementById('fullName').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const gender = document.getElementById('gender').value;
+            const dob = document.getElementById('dob').value;
+
+            // Validation
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match! Please try again.', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('Password must be at least 6 characters long.', 'error');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = document.querySelector('.submit-btn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Registering...';
+            submitBtn.disabled = true;
+
+            try {
+                // Check if username already exists
+                const usernameQuery = query(collection(db, 'users'), where('username', '==', username));
+                const usernameSnapshot = await getDocs(usernameQuery);
+                
+                if (!usernameSnapshot.empty) {
+                    showMessage('Username already exists. Please choose another one.', 'error');
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                // Create user with Firebase Authentication
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // Save user data to Firestore database
+                await setDoc(doc(db, 'users', user.uid), {
+                    uid: user.uid,
+                    fullName: fullName,
+                    username: username,
+                    email: email,
+                    gender: gender,
+                    dateOfBirth: dob,
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null
+                });
+
+                // Success message
+                showMessage('Registration successful! 🎉 Redirecting to login...', 'success');
+                
+                // Redirect to login page after 2 seconds
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+
+            } catch (error) {
+                console.error('Registration error:', error);
+                
+                // Handle specific Firebase errors
+                let errorMessage = 'Registration failed. Please try again.';
+                
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = 'This email is already registered. Please use a different email or login.';
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = 'Password is too weak. Please choose a stronger password.';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'Invalid email address. Please check and try again.';
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+                
+                showMessage(errorMessage, 'error');
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Function to show messages
+        function showMessage(message, type) {
+            // Remove existing message if any
+            const existingMessage = document.querySelector('.message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+
+            // Create message element
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${type}`;
+            messageEl.textContent = message;
+            messageEl.style.cssText = `
+                padding: 12px 20px;
+                margin-bottom: 20px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 500;
+                text-align: center;
+                animation: slideDown 0.3s ease-out;
+                ${type === 'success' 
+                    ? 'background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb;' 
+                    : 'background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;'
+                }
+            `;
+
+            // Insert message at the top of the form
+            const form = document.getElementById('registerForm');
+            form.insertBefore(messageEl, form.firstChild);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                messageEl.style.animation = 'slideUp 0.3s ease-out';
+                setTimeout(() => messageEl.remove(), 300);
+            }, 5000);
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            @keyframes slideUp {
+                from {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+
+</body>
+</html>

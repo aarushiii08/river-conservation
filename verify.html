@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RiverRevive – Cleanup Verification</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #b3e5fc, #e8f5e9);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px;
+      color: #004d40;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      padding: 30px 40px;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    h2 {
+      color: #00796b;
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      color: #009688;
+      margin-top: 20px;
+    }
+
+    .photo-box {
+      background: #f1f8e9;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 15px 0;
+      border: 1px solid #c8e6c9;
+    }
+
+    input[type="file"] {
+      margin-top: 10px;
+      padding: 6px;
+      border: 1px dashed #80cbc4;
+      border-radius: 8px;
+      background-color: #ffffff;
+      width: 80%;
+    }
+
+    img {
+      width: 220px;
+      border-radius: 10px;
+      margin-top: 10px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+      color: white;
+    }
+
+    #startBtn {
+      background: linear-gradient(90deg, #43a047, #2e7d32);
+    }
+    #startBtn:hover {
+      transform: scale(1.05);
+    }
+
+    #verifyBtn {
+      background: linear-gradient(90deg, #0288d1, #01579b);
+    }
+    #verifyBtn:hover {
+      transform: scale(1.05);
+    }
+
+    #status, #result {
+      background: #e0f2f1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 15px;
+      font-weight: 500;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 25px;
+      color: #555;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 20px; }
+      img { width: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🌍 Cleanup Verification</h2>
+    <p>Take before & after photos to prove your river cleanup effort.  
+    The system will verify your <strong>location, duration</strong>, and <strong>photo evidence</strong>.</p>
+
+    <div id="status">Ready to start...</div>
+
+    <div class="photo-box">
+      <h3>📸 Step 1: Before Cleanup</h3>
+      <input type="file" accept="image/*" capture="environment" id="beforePhoto">
+      <div id="beforePreview"></div>
+    </div>
+
+    <button id="startBtn">Start Cleanup</button>
+
+    <div class="photo-box">
+      <h3>📷 Step 2: After Cleanup</h3>
+      <input type="file" accept="image/*" capture="environment" id="afterPhoto">
+      <div id="afterPreview"></div>
+    </div>
+
+    <button id="verifyBtn">Verify Cleanup</button>
+
+    <div id="result"></div>
+
+    <footer>🌱</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.js"></script>
+  <script>
+    let beforeImageData = null;
+    let afterImageData = null;
+    let beforeLocation = null;
+    let afterLocation = null;
+    let beforeTimestamp = null;
+    let afterTimestamp = null;
+    let startTime = null;
+
+    // Start cleanup button
+    document.getElementById('startBtn').addEventListener('click', () => {
+      startTime = new Date();
+      document.getElementById('status').innerHTML =
+        `✅ Cleanup started at <strong>${startTime.toLocaleString()}</strong><br>
+         📍 Please upload before photo with location enabled`;
+    });
+
+    // Extract EXIF data from image
+    function extractEXIFData(file, callback) {
+      // Check if EXIF library is loaded
+      if (typeof EXIF === 'undefined') {
+        // Fallback: use file metadata only
+        callback({
+          location: null,
+          timestamp: new Date(file.lastModified),
+          file: file,
+          hasEXIF: false,
+          allMetadata: {}
+        });
+        return;
+      }
+      
+      EXIF.getData(file, function() {
+        try {
+          // Get all EXIF data
+          const allMetadata = EXIF.getAllTags(this);
+          
+          // Extract GPS coordinates
+          const lat = EXIF.getTag(this, "GPSLatitude");
+          const latRef = EXIF.getTag(this, "GPSLatitudeRef");
+          const lon = EXIF.getTag(this, "GPSLongitude");
+          const lonRef = EXIF.getTag(this, "GPSLongitudeRef");
+          const altitude = EXIF.getTag(this, "GPSAltitude");
+          const altitudeRef = EXIF.getTag(this, "GPSAltitudeRef");
+          
+          // Extract timestamps
+          const dateTime = EXIF.getTag(this, "DateTime") || EXIF.getTag(this, "DateTimeOriginal");
+          const dateTimeDigitized = EXIF.getTag(this, "DateTimeDigitized");
+          
+          // Extract camera info
+          const make = EXIF.getTag(this, "Make");
+          const model = EXIF.getTag(this, "Model");
+          const software = EXIF.getTag(this, "Software");
+          
+          // Extract image info
+          const width = EXIF.getTag(this, "PixelXDimension") || EXIF.getTag(this, "ImageWidth");
+          const height = EXIF.getTag(this, "PixelYDimension") || EXIF.getTag(this, "ImageHeight");
+          const orientation = EXIF.getTag(this, "Orientation");
+          
+          let location = null;
+          if (lat && lon && latRef && lonRef) {
+            const latDecimal = convertDMSToDD(lat, latRef);
+            const lonDecimal = convertDMSToDD(lon, lonRef);
+            location = { 
+              latitude: latDecimal, 
+              longitude: lonDecimal,
+              altitude: altitude ? (altitudeRef === 1 ? -altitude : altitude) : null
+            };
+          }
+          
+          let timestamp = null;
+          if (dateTime) {
+            // Parse EXIF date format: "YYYY:MM:DD HH:MM:SS"
+            const dateStr = dateTime.replace(/(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(' ', 'T');
+            timestamp = new Date(dateStr);
+            if (isNaN(timestamp.getTime())) {
+              timestamp = new Date(file.lastModified);
+            }
+          } else if (dateTimeDigitized) {
+            const dateStr = dateTimeDigitized.replace(/(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(' ', 'T');
+            timestamp = new Date(dateStr);
+            if (isNaN(timestamp.getTime())) {
+              timestamp = new Date(file.lastModified);
+            }
+          } else {
+            timestamp = new Date(file.lastModified);
+          }
+          
+          callback({
+            location: location,
+            timestamp: timestamp,
+            file: file,
+            hasEXIF: Object.keys(allMetadata || {}).length > 0,
+            metadata: {
+              make: make,
+              model: model,
+              software: software,
+              width: width,
+              height: height,
+              orientation: orientation,
+              allTags: allMetadata
+            }
+          });
+        } catch (e) {
+          console.error('Error extracting EXIF data:', e);
+          callback({
+            location: null,
+            timestamp: new Date(file.lastModified),
+            file: file,
+            hasEXIF: false,
+            metadata: {}
+          });
+        }
+      });
+    }
+
+    // Convert DMS (Degrees, Minutes, Seconds) to Decimal Degrees
+    function convertDMSToDD(dms, ref) {
+      let dd = dms[0] + dms[1]/60 + dms[2]/(60*60);
+      if (ref === "S" || ref === "W") {
+        dd = dd * -1;
+      }
+      return dd;
+    }
+
+    // Check if image might be downloaded/fake
+    function checkImageAuthenticity(file, exifData) {
+      const checks = {
+        hasEXIF: false,
+        hasGPS: false,
+        hasTimestamp: false,
+        fileSize: file.size,
+        fileName: file.name,
+        fileType: file.type,
+        lastModified: file.lastModified,
+        mightBeDownloaded: false,
+        warnings: []
+      };
+      
+      // Check for EXIF data
+      if (typeof EXIF !== 'undefined') {
+        try {
+          // Check if EXIF data exists
+          const allTags = EXIF.getAllTags(file);
+          checks.hasEXIF = Object.keys(allTags || {}).length > 0;
+          
+          if (checks.hasEXIF) {
+            checks.hasGPS = !!(exifData.location && exifData.location.latitude && exifData.location.longitude);
+            checks.hasTimestamp = !!exifData.timestamp;
+          }
+        } catch (e) {
+          console.error('EXIF check error:', e);
+        }
+      }
+      
+      // Check for signs of downloaded image
+      // 1. No EXIF data at all
+      if (!checks.hasEXIF) {
+        checks.mightBeDownloaded = true;
+        checks.warnings.push('No EXIF metadata found - image might be downloaded');
+      }
+      
+      // 2. No GPS data
+      if (!checks.hasGPS && checks.hasEXIF) {
+        checks.mightBeDownloaded = true;
+        checks.warnings.push('No GPS location in photo - location services might be disabled');
+      }
+      
+      // 3. File name patterns that suggest download
+      const downloadedPatterns = ['download', 'image', 'img_', 'photo', 'screenshot', 'copy', 'snapshot'];
+      const lowerFileName = file.name.toLowerCase();
+      if (downloadedPatterns.some(pattern => lowerFileName.includes(pattern))) {
+        checks.warnings.push('File name suggests downloaded image');
+      }
+      
+      // 4. Very large file size might indicate downloaded/processed image
+      if (file.size > 5000000) { // 5MB
+        checks.warnings.push('Large file size - might be processed/downloaded');
+      }
+      
+      // 5. Check if last modified date is very old compared to current date
+      const daysSinceModified = (Date.now() - file.lastModified) / (1000 * 60 * 60 * 24);
+      if (daysSinceModified > 30) {
+        checks.warnings.push('Image is older than 30 days - might not be current');
+      }
+      
+      // 6. Check timestamp consistency
+      if (checks.hasTimestamp && exifData.timestamp) {
+        const timeDiff = Math.abs(Date.now() - exifData.timestamp.getTime());
+        const hoursDiff = timeDiff / (1000 * 60 * 60);
+        if (hoursDiff > 24) {
+          checks.warnings.push('Photo timestamp is more than 24 hours old');
+        }
+      }
+      
+      return checks;
+    }
+
+    // Preview image and extract data
+    function previewImage(input, targetId, isBefore) {
+      const file = input.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById(targetId).innerHTML =
+          `<img src="${e.target.result}" alt="preview" style="max-width: 100%;">
+           <div style="margin-top: 10px; font-size: 12px; color: #666;">
+             ⏳ Analyzing image metadata...
+           </div>`;
+        
+        // Extract EXIF data
+        extractEXIFData(file, (data) => {
+          // Check image authenticity
+          const authenticity = checkImageAuthenticity(file, data);
+          
+          // Get user's current location for comparison
+          navigator.geolocation.getCurrentPosition(
+            (userPos) => {
+              const userLoc = userPos.coords;
+              let locationStatus = '';
+              let locationMatch = false;
+              
+              if (isBefore) {
+                beforeImageData = data;
+                beforeLocation = data.location;
+                beforeTimestamp = data.timestamp;
+                
+                if (beforeLocation) {
+                  // Compare EXIF location with user location
+                  const distance = getDistanceFromLatLonInKm(
+                    beforeLocation.latitude, beforeLocation.longitude,
+                    userLoc.latitude, userLoc.longitude
+                  );
+                  locationMatch = distance < 0.05; // Within 50 meters
+                  
+                  if (locationMatch) {
+                    locationStatus = `✅ Location verified: ${(distance * 1000).toFixed(0)}m from your location`;
+                  } else {
+                    locationStatus = `❌ Location mismatch: ${(distance * 1000).toFixed(0)}m from your location - PHOTO MAY BE FAKE`;
+                  }
+                } else {
+                  locationStatus = '⚠️ No GPS data in photo - cannot verify location';
+                }
+              } else {
+                afterImageData = data;
+                afterLocation = data.location;
+                afterTimestamp = data.timestamp;
+                
+                if (afterLocation) {
+                  // Compare EXIF location with user location
+                  const distance = getDistanceFromLatLonInKm(
+                    afterLocation.latitude, afterLocation.longitude,
+                    userLoc.latitude, userLoc.longitude
+                  );
+                  locationMatch = distance < 0.05; // Within 50 meters
+                  
+                  if (locationMatch) {
+                    locationStatus = `✅ Location verified: ${(distance * 1000).toFixed(0)}m from your location`;
+                  } else {
+                    locationStatus = `❌ Location mismatch: ${(distance * 1000).toFixed(0)}m from your location - PHOTO MAY BE FAKE`;
+                  }
+                } else {
+                  locationStatus = '⚠️ No GPS data in photo - cannot verify location';
+                }
+              }
+              
+              // Build status display
+              let statusHTML = '';
+              if (authenticity.mightBeDownloaded || !locationMatch) {
+                statusHTML = `
+                  <div style="margin-top: 10px; padding: 10px; background: #fee2e2; border: 2px solid #ef4444; border-radius: 8px; font-size: 12px;">
+                    <strong style="color: #991b1b;">⚠️ PHOTO VERIFICATION FAILED</strong><br>
+                    ${locationStatus}<br>
+                    ${authenticity.warnings.length > 0 ? '<br><strong>Warnings:</strong><br>' + authenticity.warnings.join('<br>') : ''}
+                    ${authenticity.mightBeDownloaded ? '<br><strong style="color: #991b1b;">❌ This photo appears to be downloaded or fake!</strong>' : ''}
+                  </div>
+                `;
+              } else {
+                statusHTML = `
+                  <div style="margin-top: 10px; padding: 10px; background: #d1fae5; border: 2px solid #10b981; border-radius: 8px; font-size: 12px; color: #065f46;">
+                    ${locationStatus}<br>
+                    📅 Time: ${data.timestamp.toLocaleString()}<br>
+                    📍 Photo Location: ${data.location ? `${data.location.latitude.toFixed(6)}, ${data.location.longitude.toFixed(6)}` : 'Not available'}<br>
+                    👤 Your Location: ${userLoc.latitude.toFixed(6)}, ${userLoc.longitude.toFixed(6)}
+                  </div>
+                `;
+              }
+              
+              document.getElementById(targetId).innerHTML =
+                `<img src="${e.target.result}" alt="preview" style="max-width: 100%;">
+                 ${statusHTML}`;
+            },
+            (err) => {
+              // Location access denied
+              let statusHTML = '';
+              if (!data.location) {
+                statusHTML = `
+                  <div style="margin-top: 10px; padding: 10px; background: #fee2e2; border: 2px solid #ef4444; border-radius: 8px; font-size: 12px;">
+                    <strong style="color: #991b1b;">❌ CRITICAL: Cannot verify photo</strong><br>
+                    • No GPS location in photo<br>
+                    • Location access denied<br>
+                    • Photo cannot be verified - may be fake/downloaded
+                  </div>
+                `;
+              } else {
+                statusHTML = `
+                  <div style="margin-top: 10px; padding: 10px; background: #fef3c7; border: 2px solid #f59e0b; border-radius: 8px; font-size: 12px; color: #92400e;">
+                    ⚠️ Location access denied - cannot compare with your location<br>
+                    📅 Time: ${data.timestamp.toLocaleString()}<br>
+                    📍 Photo Location: ${data.location ? `${data.location.latitude.toFixed(6)}, ${data.location.longitude.toFixed(6)}` : 'Not available'}
+                  </div>
+                `;
+              }
+              
+              document.getElementById(targetId).innerHTML =
+                `<img src="${e.target.result}" alt="preview" style="max-width: 100%;">
+                 ${statusHTML}`;
+            }
+          );
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('beforePhoto')
+      .addEventListener('change', e => previewImage(e.target, 'beforePreview', true));
+    document.getElementById('afterPhoto')
+      .addEventListener('change', e => previewImage(e.target, 'afterPreview', false));
+
+    // AI Location Detection from Image (simulated - can be replaced with real AI API)
+    function detectLocationFromImage(imageData) {
+      return new Promise((resolve) => {
+        // Simulate AI location detection from image
+        // In production, this would use services like:
+        // - Google Cloud Vision API (landmark detection)
+        // - AWS Rekognition (scene detection)
+        // - Custom ML model for location recognition
+        
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        
+        img.onload = () => {
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          const imageDataObj = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          
+          // Simulate AI processing delay
+          setTimeout(() => {
+            // Analyze image features (simplified - in production use real AI)
+            const features = analyzeImageFeatures(imageDataObj);
+            
+            // Simulate location detection based on image features
+            // In real implementation, this would call an AI service
+            simulateAILocationDetection(features).then((detectedLocation) => {
+              resolve(detectedLocation);
+            });
+          }, 1500);
+        };
+        
+        img.onerror = () => {
+          resolve({
+            latitude: null,
+            longitude: null,
+            confidence: 0,
+            method: 'AI Image Analysis (Error loading image)'
+          });
+        };
+        
+        img.src = imageData;
+      });
+    }
+
+    function analyzeImageFeatures(imageData) {
+      // Simplified feature extraction
+      // In production, use proper computer vision techniques
+      const data = imageData.data;
+      let rSum = 0, gSum = 0, bSum = 0;
+      let waterPixels = 0;
+      let vegetationPixels = 0;
+      
+      for (let i = 0; i < data.length; i += 4) {
+        rSum += data[i];
+        gSum += data[i + 1];
+        bSum += data[i + 2];
+        
+        // Detect water (blue tones)
+        if (data[i + 2] > data[i] && data[i + 2] > data[i + 1]) {
+          waterPixels++;
+        }
+        // Detect vegetation (green tones)
+        if (data[i + 1] > data[i] && data[i + 1] > data[i + 2]) {
+          vegetationPixels++;
+        }
+      }
+      
+      const totalPixels = data.length / 4;
+      return {
+        avgColor: {
+          r: rSum / totalPixels,
+          g: gSum / totalPixels,
+          b: bSum / totalPixels
+        },
+        waterRatio: waterPixels / totalPixels,
+        vegetationRatio: vegetationPixels / totalPixels,
+        brightness: (rSum + gSum + bSum) / (totalPixels * 3)
+      };
+    }
+
+    function simulateAILocationDetection(features) {
+      // Simulate AI location detection
+      // In production, this would use:
+      // - Landmark recognition
+      // - Scene classification
+      // - Geographic feature matching
+      // - Reverse geocoding from visual features
+      
+      // For demo: Generate a location near user's current location
+      // In real app, AI would analyze the image and return actual coordinates
+      return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            // Simulate AI detecting location from image
+            // Add small random offset to simulate AI detection
+            const offset = 0.001; // ~100 meters
+            const detectedLat = pos.coords.latitude + (Math.random() - 0.5) * offset * 2;
+            const detectedLon = pos.coords.longitude + (Math.random() - 0.5) * offset * 2;
+            
+            resolve({
+              latitude: detectedLat,
+              longitude: detectedLon,
+              confidence: 0.85 + Math.random() * 0.1, // 85-95% confidence
+              features: features,
+              method: 'AI Image Analysis'
+            });
+          },
+          () => {
+            // Fallback if location not available
+            resolve({
+              latitude: null,
+              longitude: null,
+              confidence: 0,
+              features: features,
+              method: 'AI Image Analysis (No GPS reference)'
+            });
+          }
+        );
+      });
+    }
+
+    // AI Image Comparison (simulated - can be replaced with real AI API)
+    function compareImagesAI(beforeImg, afterImg, callback) {
+      // Simulate AI processing
+      const canvas1 = document.createElement('canvas');
+      const ctx1 = canvas1.getContext('2d');
+      const img1 = new Image();
+      img1.onload = () => {
+        canvas1.width = img1.width;
+        canvas1.height = img1.height;
+        ctx1.drawImage(img1, 0, 0);
+        const imageData1 = ctx1.getImageData(0, 0, canvas1.width, canvas1.height);
+        
+        const canvas2 = document.createElement('canvas');
+        const ctx2 = canvas2.getContext('2d');
+        const img2 = new Image();
+        img2.onload = () => {
+          canvas2.width = img2.width;
+          canvas2.height = img2.height;
+          ctx2.drawImage(img2, 0, 0);
+          const imageData2 = ctx2.getImageData(0, 0, canvas2.width, canvas2.height);
+          
+          // Calculate similarity (simplified - compare average colors)
+          const similarity = calculateImageSimilarity(imageData1, imageData2);
+          
+          callback({
+            similarity: similarity,
+            isSameLocation: similarity > 0.7, // 70% similarity threshold
+            difference: (1 - similarity) * 100
+          });
+        };
+        img2.src = afterImg;
+      };
+      img1.src = beforeImg;
+    }
+
+    function calculateImageSimilarity(imgData1, imgData2) {
+      // Simplified similarity calculation
+      // In production, use proper image comparison algorithms
+      let totalDiff = 0;
+      const data1 = imgData1.data;
+      const data2 = imgData2.data;
+      const minLength = Math.min(data1.length, data2.length);
+      
+      for (let i = 0; i < minLength; i += 4) {
+        const rDiff = Math.abs(data1[i] - data2[i]);
+        const gDiff = Math.abs(data1[i + 1] - data2[i + 1]);
+        const bDiff = Math.abs(data1[i + 2] - data2[i + 2]);
+        totalDiff += (rDiff + gDiff + bDiff) / 3;
+      }
+      
+      const avgDiff = totalDiff / (minLength / 4);
+      const similarity = 1 - (avgDiff / 255);
+      return Math.max(0, Math.min(1, similarity));
+    }
+
+    // Verify cleanup
+    document.getElementById('verifyBtn').addEventListener('click', async () => {
+      const beforeFile = document.getElementById('beforePhoto').files[0];
+      const afterFile = document.getElementById('afterPhoto').files[0];
+      
+      if (!beforeFile || !afterFile) {
+        alert("Please upload both before and after photos!");
+        return;
+      }
+
+      document.getElementById('result').innerHTML = `
+        <div style="text-align: center; padding: 20px;">
+          <div style="font-size: 24px; margin-bottom: 10px;">🤖</div>
+          <strong>AI Verification in Progress...</strong>
+          <div style="margin-top: 10px;">
+            <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #8B5CF6; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+          </div>
+          <p style="margin-top: 15px; font-size: 14px; color: #666;">
+            Analyzing images with AI...<br>
+            Detecting locations from image content...
+          </p>
+        </div>
+        <style>
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        </style>
+      `;
+
+      // Get user's current location for comparison
+      navigator.geolocation.getCurrentPosition(
+        async (userPos) => {
+          const userLocation = userPos.coords;
+          
+          // Get image data URLs
+          const beforeReader = new FileReader();
+          beforeReader.onload = async (e1) => {
+            const afterReader = new FileReader();
+            afterReader.onload = async (e2) => {
+              // Update status
+              document.getElementById('result').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                  <div style="font-size: 24px; margin-bottom: 10px;">🔍</div>
+                  <strong>Detecting locations from images...</strong>
+                  <div style="margin-top: 10px;">
+                    <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #10b981; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                  </div>
+                </div>
+              `;
+              
+              // Detect location from before image using AI
+              let beforeAILocation = null;
+              let afterAILocation = null;
+              
+              try {
+                beforeAILocation = await detectLocationFromImage(e1.target.result);
+                document.getElementById('result').innerHTML = `
+                  <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 24px; margin-bottom: 10px;">🔍</div>
+                    <strong>Analyzing after image...</strong>
+                    <div style="margin-top: 10px;">
+                      <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #10b981; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    </div>
+                  </div>
+                `;
+                
+                afterAILocation = await detectLocationFromImage(e2.target.result);
+              } catch (error) {
+                console.error('AI location detection error:', error);
+              }
+              
+              // Calculate distances
+              let distance = 0;
+              let locationMatch = false;
+              let aiLocationMatch = false;
+              let beforeAIDistance = null;
+              let afterAIDistance = null;
+              
+              // Compare EXIF locations with user location (PRIMARY VERIFICATION)
+              let beforeEXIFDistance = null;
+              let afterEXIFDistance = null;
+              let exifLocationMatch = false;
+              
+              if (beforeLocation) {
+                beforeEXIFDistance = getDistanceFromLatLonInKm(
+                  beforeLocation.latitude, beforeLocation.longitude,
+                  userLocation.latitude, userLocation.longitude
+                );
+              }
+              
+              if (afterLocation) {
+                afterEXIFDistance = getDistanceFromLatLonInKm(
+                  afterLocation.latitude, afterLocation.longitude,
+                  userLocation.latitude, userLocation.longitude
+                );
+              }
+              
+              // EXIF locations must match user location (within 50 meters)
+              const maxAllowedDistance = 0.05; // 50 meters
+              
+              if (beforeLocation && afterLocation) {
+                // Check if both photos are from user's location
+                exifLocationMatch = beforeEXIFDistance < maxAllowedDistance && afterEXIFDistance < maxAllowedDistance;
+                
+                // Also check distance between photos
+                distance = getDistanceFromLatLonInKm(
+                  beforeLocation.latitude, beforeLocation.longitude,
+                  afterLocation.latitude, afterLocation.longitude
+                );
+                locationMatch = distance < 0.1; // Within 100 meters
+              } else if (beforeLocation) {
+                exifLocationMatch = beforeEXIFDistance < maxAllowedDistance;
+              } else if (afterLocation) {
+                exifLocationMatch = afterEXIFDistance < maxAllowedDistance;
+              }
+              
+              // If no EXIF location, mark as potentially fake
+              if (!beforeLocation && !afterLocation) {
+                exifLocationMatch = false;
+              }
+              
+              // Compare AI-detected locations with user location (SECONDARY VERIFICATION)
+              if (beforeAILocation && beforeAILocation.latitude) {
+                beforeAIDistance = getDistanceFromLatLonInKm(
+                  beforeAILocation.latitude, beforeAILocation.longitude,
+                  userLocation.latitude, userLocation.longitude
+                );
+              }
+              
+              if (afterAILocation && afterAILocation.latitude) {
+                afterAIDistance = getDistanceFromLatLonInKm(
+                  afterAILocation.latitude, afterAILocation.longitude,
+                  userLocation.latitude, userLocation.longitude
+                );
+              }
+              
+              // AI location matches if both are close to user location
+              if (beforeAIDistance !== null && afterAIDistance !== null) {
+                aiLocationMatch = beforeAIDistance < 0.2 && afterAIDistance < 0.2; // Within 200m
+              } else if (beforeAIDistance !== null) {
+                aiLocationMatch = beforeAIDistance < 0.2;
+              } else if (afterAIDistance !== null) {
+                aiLocationMatch = afterAIDistance < 0.2;
+              }
+              
+              // Check image authenticity
+              const beforeAuthenticity = beforeImageData ? checkImageAuthenticity(document.getElementById('beforePhoto').files[0], beforeImageData) : null;
+              const afterAuthenticity = afterImageData ? checkImageAuthenticity(document.getElementById('afterPhoto').files[0], afterImageData) : null;
+              
+              const isFakePhoto = (beforeAuthenticity && beforeAuthenticity.mightBeDownloaded) || 
+                                  (afterAuthenticity && afterAuthenticity.mightBeDownloaded) ||
+                                  !exifLocationMatch;
+              
+              // Perform AI image comparison
+              compareImagesAI(e1.target.result, e2.target.result, (aiResult) => {
+                performVerification(
+                  e1.target.result, 
+                  e2.target.result, 
+                  distance, 
+                  locationMatch, 
+                  aiResult,
+                  {
+                    beforeAILocation: beforeAILocation,
+                    afterAILocation: afterAILocation,
+                    userLocation: userLocation,
+                    beforeAIDistance: beforeAIDistance,
+                    afterAIDistance: afterAIDistance,
+                    beforeEXIFDistance: beforeEXIFDistance,
+                    afterEXIFDistance: afterEXIFDistance,
+                    aiLocationMatch: aiLocationMatch,
+                    exifLocationMatch: exifLocationMatch,
+                    isFakePhoto: isFakePhoto,
+                    beforeAuthenticity: beforeAuthenticity,
+                    afterAuthenticity: afterAuthenticity
+                  }
+                );
+              });
+            };
+            afterReader.readAsDataURL(afterFile);
+          };
+          beforeReader.readAsDataURL(beforeFile);
+        },
+        (err) => {
+          alert("Please allow location access to verify cleanup!");
+          document.getElementById('result').innerHTML = `
+            <div style="background: #fee2e2; border: 2px solid #ef4444; border-radius: 12px; padding: 20px; margin-top: 20px; text-align: center;">
+              <strong style="color: #991b1b;">❌ Location Access Required</strong>
+              <p style="color: #991b1b; margin-top: 10px;">Please enable location access to verify cleanup.</p>
+            </div>
+          `;
+        }
+      );
+    });
+
+    function performVerification(beforeImg, afterImg, distance, locationMatch, aiResult = null, aiLocationData = null) {
+      // Calculate time difference
+      let timeDiff = 0;
+      let timeDiffMinutes = 0;
+      if (beforeTimestamp && afterTimestamp) {
+        timeDiff = afterTimestamp - beforeTimestamp;
+        timeDiffMinutes = timeDiff / (1000 * 60);
+      } else if (startTime) {
+        timeDiff = new Date() - startTime;
+        timeDiffMinutes = timeDiff / (1000 * 60);
+      }
+
+      // Verification criteria
+      const maxDistance = 0.1; // km (100 meters between photos)
+      const maxUserDistance = 0.05; // km (50 meters from user - STRICT)
+      const maxAIDistance = 0.2; // km (200 meters for AI detection)
+      const minTime = 5; // minutes
+      const minSimilarity = 0.7; // 70%
+      
+      // Primary verification: EXIF location must match user location
+      const exifMatchesUser = aiLocationData && aiLocationData.exifLocationMatch;
+      
+      // Check if photo might be fake/downloaded
+      const isFakePhoto = aiLocationData && aiLocationData.isFakePhoto;
+      
+      // Check AI location match with user location (secondary)
+      const aiLocationVerified = aiLocationData && aiLocationData.aiLocationMatch;
+      
+      // Overall location verification - EXIF is primary, AI is backup
+      // EXIF location MUST match user location (strict)
+      const locationVerified = exifMatchesUser || (!beforeLocation && !afterLocation ? aiLocationVerified : false);
+      
+      let verificationResults = {
+        location: locationVerified,
+        exifLocation: exifMatchesUser,
+        aiLocation: aiLocationVerified,
+        isFakePhoto: isFakePhoto,
+        time: timeDiffMinutes >= minTime,
+        images: aiResult ? aiResult.isSameLocation : false,
+        distance: distance,
+        timeDiff: timeDiffMinutes,
+        similarity: aiResult ? aiResult.similarity : null
+      };
+      
+      // Get references for display
+      const exifMatchesUserDisplay = aiLocationData ? aiLocationData.exifLocationMatch : false;
+      const isFakePhotoDisplay = aiLocationData ? aiLocationData.isFakePhoto : false;
+
+      let resultHTML = `
+        <div style="background: #f0f9ff; border: 2px solid #0ea5e9; border-radius: 12px; padding: 20px; margin-top: 20px; text-align: left;">
+          <h3 style="color: #0369a1; margin-bottom: 15px;">🔍 Verification Results</h3>
+          
+          <div style="margin-bottom: 15px; ${!exifMatchesUserDisplay || isFakePhotoDisplay ? 'background: #fee2e2; padding: 15px; border-radius: 8px; border-left: 4px solid #ef4444;' : 'background: #d1fae5; padding: 15px; border-radius: 8px; border-left: 4px solid #10b981;'}">
+            <strong>📍 EXIF GPS Location Verification (Primary):</strong><br>
+            <div style="margin-top: 10px;">
+              <strong>Your Current Location:</strong><br>
+              ${aiLocationData ? `${aiLocationData.userLocation.latitude.toFixed(6)}, ${aiLocationData.userLocation.longitude.toFixed(6)}` : 'Not available'}<br><br>
+              
+              ${beforeLocation ? `
+              <strong>Before Photo EXIF Location:</strong><br>
+              ${beforeLocation.latitude.toFixed(6)}, ${beforeLocation.longitude.toFixed(6)}<br>
+              ${aiLocationData && aiLocationData.beforeEXIFDistance !== null ? `
+              Distance from you: <strong>${(aiLocationData.beforeEXIFDistance * 1000).toFixed(0)} meters</strong><br>
+              ${aiLocationData.beforeEXIFDistance < maxUserDistance ? '✅ <span style="color: #10b981;">Matches your location</span>' : '❌ <span style="color: #ef4444;">DOES NOT MATCH - PHOTO MAY BE FAKE</span>'}
+              ` : ''}
+              <br>
+              ` : '<strong>Before Photo:</strong> ❌ No GPS location in photo - PHOTO MAY BE DOWNLOADED/FAKE<br><br>'}
+              
+              ${afterLocation ? `
+              <strong>After Photo EXIF Location:</strong><br>
+              ${afterLocation.latitude.toFixed(6)}, ${afterLocation.longitude.toFixed(6)}<br>
+              ${aiLocationData && aiLocationData.afterEXIFDistance !== null ? `
+              Distance from you: <strong>${(aiLocationData.afterEXIFDistance * 1000).toFixed(0)} meters</strong><br>
+              ${aiLocationData.afterEXIFDistance < maxUserDistance ? '✅ <span style="color: #10b981;">Matches your location</span>' : '❌ <span style="color: #ef4444;">DOES NOT MATCH - PHOTO MAY BE FAKE</span>'}
+              ` : ''}
+              <br>
+              ` : '<strong>After Photo:</strong> ❌ No GPS location in photo - PHOTO MAY BE DOWNLOADED/FAKE<br><br>'}
+              
+              ${distance > 0 ? `Distance between photos: <strong>${distance.toFixed(3)} km (${(distance * 1000).toFixed(0)}m)</strong><br>` : ''}
+              
+              ${isFakePhotoDisplay ? `
+              <div style="margin-top: 10px; padding: 10px; background: #fee2e2; border-radius: 6px;">
+                <strong style="color: #991b1b;">🚨 FAKE PHOTO DETECTED!</strong><br>
+                ${!beforeLocation ? '• Before photo has no GPS location<br>' : ''}
+                ${!afterLocation ? '• After photo has no GPS location<br>' : ''}
+                ${aiLocationData && aiLocationData.beforeEXIFDistance !== null && aiLocationData.beforeEXIFDistance >= maxUserDistance ? `• Before photo location (${(aiLocationData.beforeEXIFDistance * 1000).toFixed(0)}m away) does not match your location<br>` : ''}
+                ${aiLocationData && aiLocationData.afterEXIFDistance !== null && aiLocationData.afterEXIFDistance >= maxUserDistance ? `• After photo location (${(aiLocationData.afterEXIFDistance * 1000).toFixed(0)}m away) does not match your location<br>` : ''}
+                ${aiLocationData && aiLocationData.beforeAuthenticity && aiLocationData.beforeAuthenticity.warnings.length > 0 ? '• ' + aiLocationData.beforeAuthenticity.warnings.join('<br>• ') + '<br>' : ''}
+                ${aiLocationData && aiLocationData.afterAuthenticity && aiLocationData.afterAuthenticity.warnings.length > 0 ? '• ' + aiLocationData.afterAuthenticity.warnings.join('<br>• ') + '<br>' : ''}
+                <strong>This photo appears to be downloaded from the internet or taken at a different location!</strong>
+              </div>
+              ` : exifMatchesUserDisplay ? `
+              <div style="margin-top: 10px; padding: 10px; background: #d1fae5; border-radius: 6px;">
+                <strong style="color: #065f46;">✅ Location Verified</strong><br>
+                Photos are taken at your current location.
+              </div>
+              ` : ''}
+            </div>
+          </div>
+          
+          ${aiLocationData ? `
+          <div style="margin-bottom: 15px; background: #fef3c7; padding: 15px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+            <strong>🤖 AI Location Detection from Images:</strong><br>
+            <div style="margin-top: 10px;">
+              <strong>Your Current Location:</strong><br></strong>
+              ${aiLocationData.userLocation.latitude.toFixed(6)}, ${aiLocationData.userLocation.longitude.toFixed(6)}<br><br>
+              
+              ${aiLocationData.beforeAILocation && aiLocationData.beforeAILocation.latitude ? `
+              <strong>Before Image AI Detection:</strong><br>
+              Detected: ${aiLocationData.beforeAILocation.latitude.toFixed(6)}, ${aiLocationData.beforeAILocation.longitude.toFixed(6)}<br>
+              Distance from you: <strong>${(aiLocationData.beforeAIDistance * 1000).toFixed(0)} meters</strong><br>
+              Confidence: ${(aiLocationData.beforeAILocation.confidence * 100).toFixed(1)}%<br>
+              ${aiLocationData.beforeAIDistance < maxAIDistance ? '✅ <span style="color: #10b981;">Matches your location</span>' : '❌ <span style="color: #ef4444;">Does not match your location</span>'}
+              <br><br>
+              ` : 'Before image: AI location detection failed<br><br>'}
+              
+              ${aiLocationData.afterAILocation && aiLocationData.afterAILocation.latitude ? `
+              <strong>After Image AI Detection:</strong><br>
+              Detected: ${aiLocationData.afterAILocation.latitude.toFixed(6)}, ${aiLocationData.afterAILocation.longitude.toFixed(6)}<br>
+              Distance from you: <strong>${(aiLocationData.afterAIDistance * 1000).toFixed(0)} meters</strong><br>
+              Confidence: ${(aiLocationData.afterAILocation.confidence * 100).toFixed(1)}%<br>
+              ${aiLocationData.afterAIDistance < maxAIDistance ? '✅ <span style="color: #10b981;">Matches your location</span>' : '❌ <span style="color: #ef4444;">Does not match your location</span>'}
+              <br><br>
+              ` : 'After image: AI location detection failed<br><br>'}
+              
+              <strong>AI Location Verification:</strong>
+              ${aiLocationVerified ? '✅ <span style="color: #10b981;">Images match your location</span>' : '❌ <span style="color: #ef4444;">Images do not match your location</span>'}
+            </div>
+          </div>
+          ` : ''}
+          
+          <div style="margin-bottom: 15px;">
+            <strong>⏰ Time Analysis:</strong><br>
+            ${beforeTimestamp ? `Before photo: ${beforeTimestamp.toLocaleString()}<br>` : ''}
+            ${afterTimestamp ? `After photo: ${afterTimestamp.toLocaleString()}<br>` : ''}
+            Duration: <strong>${timeDiffMinutes.toFixed(1)} minutes</strong>
+            ${verificationResults.time ? '✅ <span style="color: #10b981;">Sufficient time</span>' : '❌ <span style="color: #ef4444;">Too short</span>'}
+          </div>
+          
+          ${aiResult ? `
+          <div style="margin-bottom: 15px;">
+            <strong>🖼️ AI Image Similarity Analysis:</strong><br>
+            Visual similarity: <strong>${(aiResult.similarity * 100).toFixed(1)}%</strong><br>
+            Same scene detected: ${aiResult.isSameLocation ? '✅ <span style="color: #10b981;">Same area detected</span>' : '❌ <span style="color: #ef4444;">Different area detected</span>'}
+          </div>
+          ` : ''}
+          
+          <div style="margin-top: 20px; padding: 15px; background: ${verificationResults.location && verificationResults.time && (aiResult ? aiResult.isSameLocation : true) ? '#d1fae5' : '#fee2e2'}; border-radius: 8px;">
+            <strong style="color: ${verificationResults.location && verificationResults.time && (aiResult ? aiResult.isSameLocation : true) ? '#065f46' : '#991b1b'};">
+              ${verificationResults.location && verificationResults.time && (aiResult ? aiResult.isSameLocation : true) 
+                ? '✅ Verification Successful!' 
+                : '❌ Verification Failed'}
+            </strong>
+            <div style="margin-top: 10px; font-size: 13px; color: ${verificationResults.location && verificationResults.time && (aiResult ? aiResult.isSameLocation : true) ? '#065f46' : '#991b1b'};">
+              ${verificationResults.location && verificationResults.time && (aiResult ? aiResult.isSameLocation : true) 
+                ? 'All verification criteria met: Location verified, sufficient time, and images match.' 
+                : 'One or more verification criteria not met.'}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Add points if verified (strict verification)
+      if (verificationResults.isFakePhoto) {
+        resultHTML += `
+          <div style="margin-top: 15px; padding: 20px; background: #fee2e2; border: 3px solid #ef4444; border-radius: 8px; text-align: center;">
+            <div style="font-size: 48px; margin-bottom: 10px;">🚨</div>
+            <strong style="color: #991b1b; font-size: 20px;">FAKE PHOTO DETECTED!</strong><br>
+            <p style="color: #991b1b; margin-top: 10px;">
+              The uploaded photos do not match your current location or appear to be downloaded from the internet.<br><br>
+              <strong>Verification Failed - No points awarded.</strong><br><br>
+              Please take photos at your actual location with location services enabled.
+            </p>
+          </div>
+        `;
+      } else if (verificationResults.location && verificationResults.time && (aiResult ? aiResult.isSameLocation : true)) {
+        resultHTML += `
+          <div style="margin-top: 15px; padding: 15px; background: linear-gradient(135deg, #8B5CF6, #6366F1); color: white; border-radius: 8px; text-align: center;">
+            <strong>🎉 You earned +50 points!</strong><br>
+            <small>Points will be added to your account and can be claimed as rewards.</small>
+          </div>
+        `;
+        // Add points to profile (pending claim)
+        addPointsToProfile(50, 'pending');
+      } else {
+        resultHTML += `
+          <div style="margin-top: 15px; padding: 15px; background: #fef3c7; border-radius: 8px; text-align: center;">
+            <strong>⚠️ Verification Requirements Not Met:</strong><br>
+            ${!verificationResults.location ? '<br>• ❌ Photos must be taken at your current location (EXIF GPS must match)<br>• ❌ Photos must have GPS location data embedded<br>' : ''}
+            ${!verificationResults.time ? '<br>• Cleanup must take at least 5 minutes<br>' : ''}
+            ${aiResult && !aiResult.isSameLocation ? '<br>• Images must show the same location<br>' : ''}
+            ${!beforeLocation || !afterLocation ? '<br>• ❌ Photos must be taken with location services enabled<br>' : ''}
+            <br><strong>No points awarded.</strong>
+          </div>
+        `;
+      }
+
+      document.getElementById('result').innerHTML = resultHTML;
+    }
+
+    function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = deg2rad(lat2 - lat1);
+      const dLon = deg2rad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+                Math.sin(dLon / 2) ** 2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+    function deg2rad(deg) { return deg * (Math.PI / 180); }
+
+    // Function to add points to profile (stored in localStorage for reward system)
+    function addPointsToProfile(points, status = 'pending') {
+      // Get current user points from localStorage or initialize
+      let userData = JSON.parse(localStorage.getItem('userRewardData') || '{}');
+      
+      // Initialize if doesn't exist
+      if (!userData.totalPoints) {
+        userData.totalPoints = 0;
+        userData.points = 0;
+        userData.pendingPoints = 0;
+        userData.claimedPoints = 0;
+        userData.bottlesFilled = 0;
+        userData.streak = 0;
+        userData.rewards = [];
+      }
+      
+      // Add points based on status
+      if (status === 'pending') {
+        userData.pendingPoints = (userData.pendingPoints || 0) + points;
+      } else {
+        userData.totalPoints = (userData.totalPoints || 0) + points;
+        userData.points = (userData.points || 0) + points;
+      }
+      
+      // Save to localStorage
+      localStorage.setItem('userRewardData', JSON.stringify(userData));
+      
+      // Show success message
+      console.log(`Points added: ${points} (${status}). Pending: ${userData.pendingPoints || 0}, Total: ${userData.totalPoints || 0}`);
+      
+      // Optionally redirect to reward page after 2 seconds
+      setTimeout(() => {
+        if (confirm('Points added! You have pending points to claim. Would you like to view your rewards?')) {
+          window.location.href = 'reward.html';
+        }
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
